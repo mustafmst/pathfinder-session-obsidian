@@ -1,0 +1,128 @@
+.pf2-encounter {
+  margin-block: 0.75em;
+}
+
+.pf2-scroll {
+  overflow-x: auto;
+  margin-bottom: 0.75em;
+}
+
+.pf2-encounter .pf2-scroll table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+}
+
+.pf2-encounter th,
+.pf2-encounter td {
+  text-align: start;
+  vertical-align: middle;
+  padding: 0.4em 0.55em;
+}
+
+.pf2-encounter .pf2-ac {
+  white-space: nowrap;
+}
+
+.pf2-encounter .pf2-hp,
+.pf2-encounter .pf2-initiative {
+  width: 5.3em;
+}
+
+.pf2-encounter .pf2-hp-adjust {
+  min-width: 2em;
+  min-height: 2em;
+  margin-inline-start: 0.35em;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--button-radius);
+  color: var(--text-muted);
+  background: var(--background-secondary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pf2-encounter .pf2-hp-adjust:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover);
+}
+
+.pf2-hp-adjustment > p {
+  color: var(--text-muted);
+}
+
+.pf2-hp-adjustment .pf2-adjust-error {
+  min-height: 1.4em;
+  color: var(--text-error);
+}
+
+.pf2-encounter .pf2-token {
+  width: 7em;
+}
+
+.pf2-encounter .pf2-row-actions {
+  display: flex;
+  gap: 0.35em;
+}
+
+.pf2-encounter .pf2-statuses {
+  width: 100%;
+  min-width: 9em;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pf2-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin-block: 0.5em;
+}
+
+.pf2-status-list {
+  max-height: 45vh;
+  overflow: auto;
+}
+
+.pf2-status-list input[type="number"] {
+  width: 5em;
+}
+
+.pf2-status-form [role="alert"],
+.pf2-damage-error {
+  color: var(--text-error);
+}
+
+.pf2-encounter p {
+  color: var(--text-muted);
+}
+
+.pf2-import label,
+.pf2-import input {
+  display: block;
+  width: 100%;
+}
+
+.pf2-import input {
+  margin-block: 0.5em;
+}
+
+.pf2-import [role="alert"] {
+  color: var(--text-error);
+}
+
+.pf2-results {
+  max-height: 40vh;
+  overflow: auto;
+}
+
+.pf2-results button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  height: auto;
+  white-space: normal;
+  padding: 0.55em;
+  margin-bottom: 3px;
+}
