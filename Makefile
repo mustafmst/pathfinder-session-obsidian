@@ -2,7 +2,7 @@ PLUGIN := pathfinder-session
 OUTPUT := dist/$(PLUGIN)
 FILES := main.js manifest.json styles.css
 
-.PHONY: build check package update-index clean
+.PHONY: build check package release update-index clean
 
 build:
 	node scripts/build.mjs
@@ -14,6 +14,18 @@ check: build
 package: check
 	rm -f dist/$(PLUGIN).zip
 	cd dist && zip -q $(PLUGIN).zip $(addprefix $(PLUGIN)/,$(FILES))
+
+release: check
+	@git diff --quiet HEAD -- manifest.json package.json || { echo "Zacommituj zmiany wersji przed wydaniem."; exit 1; }
+	@set -e; \
+	version=$$(node -p "require('./manifest.json').version"); \
+	echo "$$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$$' || { echo "Oczekiwano wersji X.Y.Z"; exit 1; }; \
+	if git show-ref --verify --quiet "refs/tags/$$version"; then \
+		[ "$$(git rev-parse "refs/tags/$$version^{commit}")" = "$$(git rev-parse HEAD)" ] || { echo "Tag $$version wskazuje inny commit."; exit 1; }; \
+	else \
+		git tag "$$version" HEAD; \
+	fi; \
+	git push origin "refs/tags/$$version"
 
 update-index:
 	node scripts/update-index.mjs

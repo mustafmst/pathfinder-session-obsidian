@@ -1,0 +1,65 @@
+# Pathfinder Session
+
+[English](README.md) · **Polski**
+
+Prowadź potyczki Pathfinder 2e bezpośrednio w notatkach Obsidiana. Wyszukaj przeciwnika, zaimportuj jego statystyki z Archives of Nethys i śledź kolejność tur, HP oraz efekty na poszczególnych pionkach.
+
+## Instalacja i aktualizacja
+
+1. Pobierz `pathfinder-session.zip` z [wydań na GitHubie](https://github.com/mustafmst/pathfinder-session-obsidian/releases) i rozpakuj archiwum. Jeśli budujesz ze źródeł, użyj folderu `dist/pathfinder-session/`.
+2. Skopiuj folder `pathfinder-session` do `.obsidian/plugins/` w swoim vaultcie. Pliki `main.js`, `manifest.json` i `styles.css` powinny leżeć bezpośrednio w `.obsidian/plugins/pathfinder-session/`. Na macOS ukryte foldery pokażesz w Finderze skrótem **⌘⇧.**.
+3. W Obsidianie 1.5.0 lub nowszym zezwól na wtyczki społeczności i włącz **Pathfinder Session**. Jeśli wtyczki nie widać, uruchom Obsidiana ponownie.
+
+Przy aktualizacji wyłącz wtyczkę, zastąp te trzy pliki i włącz ją ponownie.
+
+## Pierwsza potyczka
+
+1. Ustaw kursor w pustym wierszu notatki. Otwórz paletę poleceń i wybierz **Pathfinder Session: Wstaw tabelę potyczki**.
+2. W widoku czytania lub podglądzie na żywo kliknij **Dodaj przeciwnika**.
+3. Wpisz fragment angielskiej nazwy, np. `goblin`, i wybierz wynik. Lista pokazuje do 30 dopasowań wraz z poziomem, rodzajem karty i ewentualnym oznaczeniem Legacy. Możesz też wkleić link do karty, np. [Goblin Warrior](https://2e.aonprd.com/NPCs.aspx?ID=3024). Wtyczka obsługuje adresy `Monsters.aspx` i `NPCs.aspx` w domenie `2e.aonprd.com`.
+4. Kliknij **Dodaj**. Wtyczka pobierze nazwę, AC, HP i modyfikator Percepcji. Przy dodawaniu rzuci k20 i doda modyfikator. Jeśli na karcie brakuje Percepcji, wpisz inicjatywę ręcznie.
+
+## Prowadzenie walki
+
+Tabela sortuje przeciwników malejąco według inicjatywy. Kliknięcie nazwy otwiera kartę źródłową.
+
+| Kolumna | Obsługa |
+| --- | --- |
+| Token | Wpisz oznaczenie pionka, np. `czerwony 2`. |
+| Inicjatywa | Wpisz nowy wynik, np. po rzucie na Skradanie. Tabela automatycznie zmieni kolejność. |
+| AC | Odczytaj klasę pancerza z zaimportowanej karty. |
+| HP | Wpisz bieżące HP lub użyj **±**. Zmiana `-12` zadaje 12 obrażeń, a `+5` leczy 5 HP. Wynik mieści się między zerem a maksymalnym HP. |
+| Status | Wybierz status z listy albo dodaj własny. Możesz ustawić wartości, np. `Frightened 2`, i dodać kilka efektów przed kliknięciem **Zapisz**. |
+| Persistent Damage | Dodaj osobne wpisy z typem i wartością, np. `fire` i `1d6` oraz `bleed` i `3`. Zatwierdź listę przyciskiem **Zapisz**. |
+| Przyciski kontrolne | **Kopiuj** tworzy przeciwnika z pełnym HP, nowym rzutem inicjatywy, pustym tokenem i bez efektów. **Usuń** wymaga potwierdzenia. |
+
+Efekty rozliczasz ręcznie. Przykładowo po rzucie za `1d6 fire` odejmij wynik przyciskiem **±**.
+
+## Zapis i praca offline
+
+Każda potyczka zapisuje się w osobnym bloku `pf2-encounter` w pliku Markdown. Po ponownym otwarciu notatki zachowasz bieżące HP, inicjatywę i efekty. Aby utworzyć kolejną tabelę w tej samej notatce, użyj polecenia wtyczki. Skopiowanie całego bloku powieli jego identyfikator i zablokuje zapis zmian.
+
+Wyszukiwanie korzysta z lokalnego indeksu. Możesz prowadzić zapisaną potyczkę i kopiować przeciwników offline. Import nowej karty wymaga połączenia z Archives of Nethys.
+
+## Budowanie ze źródeł
+
+Do budowania wystarczy Node.js 18 lub nowszy i Make. Tworzenie paczki wymaga także programu `zip`.
+
+| Polecenie | Działanie |
+| --- | --- |
+| `make` lub `make build` | Buduje wtyczkę w `dist/pathfinder-session/`. Możesz też użyć `npm run build`. |
+| `make check` | Buduje wtyczkę, sprawdza składnię, ID i zgodność wersji. |
+| `make package` | Wykonuje `make check` i tworzy `dist/pathfinder-session.zip`. |
+| `make release` | Wykonuje `make check`, oznacza HEAD wersją z `manifest.json` i wypycha tag do `origin`. |
+| `make update-index` | Pobiera aktualny indeks AoN do `src/creatures.js`. Uwzględnij zmiany indeksu w commicie. |
+| `make clean` | Usuwa zbudowaną wtyczkę i ZIP. |
+
+## Wydanie na GitHubie
+
+Ustaw tę samą wersję w `manifest.json` i `package.json`. Zacommituj zmiany wraz z workflow i wypchnij commit na GitHub. Następnie oznacz ten commit tagiem w formacie `X.Y.Z` bez prefiksu `v`.
+
+```sh
+make release
+```
+
+GitHub Actions sprawdza zgodność wersji z tagiem, wykonuje `make package` i publikuje wydanie z plikami `main.js`, `manifest.json`, `styles.css` oraz archiwum ZIP do ręcznej instalacji.
