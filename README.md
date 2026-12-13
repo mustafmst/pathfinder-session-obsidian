@@ -18,4 +18,24 @@ Potyczka zapisuje się w bloku `pf2-encounter` bezpośrednio w pliku Markdown. P
 
 ## Budowanie ze źródeł
 
-W katalogu projektu uruchom `npm run build` (Node.js 18 lub nowszy). Polecenie nie wymaga instalacji zależności. Po zmianach skopiuj pliki z `dist/pathfinder-session/` do folderu wtyczki i przeładuj ją w Obsidianie.
+Do budowania wystarczy Node.js 18 lub nowszy i Make. Tworzenie paczki wymaga także programu `zip`.
+
+| Polecenie | Działanie |
+| --- | --- |
+| `make` lub `make build` | Buduje wtyczkę w `dist/pathfinder-session/`. Możesz też użyć `npm run build`. |
+| `make check` | Buduje wtyczkę, sprawdza składnię, ID i zgodność wersji. |
+| `make package` | Wykonuje `make check` i tworzy `dist/pathfinder-session.zip`. |
+| `make update-index` | Pobiera aktualny indeks AoN do `src/creatures.js`. Uwzględnij zmiany indeksu w commicie. |
+| `make clean` | Usuwa zbudowaną wtyczkę i ZIP. |
+
+## Wydanie na GitHubie
+
+Ustaw tę samą wersję w `manifest.json` i `package.json`. Zacommituj zmiany wraz z workflow i wypchnij commit na GitHub. Następnie oznacz ten commit tagiem w formacie `X.Y.Z` bez prefiksu `v`.
+
+```sh
+version=$(node -p "require('./manifest.json').version")
+git tag "$version"
+git push origin "refs/tags/$version"
+```
+
+GitHub Actions sprawdza zgodność wersji z tagiem, wykonuje `make package` i publikuje wydanie z plikami `main.js`, `manifest.json`, `styles.css` oraz archiwum ZIP do ręcznej instalacji.

@@ -1,3 +1,20 @@
+# Build output and local dependencies
 /dist/
-/node_modules/
+node_modules/
+/coverage/
+*.log
+
+# Local Obsidian vault and environment
+/.obsidian/
+/.trash/
+.env
+.env.*
+!.env.example
+
+# Editors and OS metadata
 .DS_Store
+Thumbs.db
+.idea/
+*.swp
+*.swo
+*~
