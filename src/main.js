@@ -1,3 +1,4 @@
+const { t } = require('./i18n');
 const { Plugin, MarkdownRenderChild, MarkdownView, Modal, Notice, TFile } = require('obsidian');
 const { importEnemy } = require('./aon');
 const creatures = require('./creatures');
@@ -13,10 +14,10 @@ class EnemyModal extends Modal {
 
   onOpen() {
     this.opened = true;
-    this.titleEl.setText('Dodaj przeciwnika');
+    this.titleEl.setText(t('addEnemy'));
     const form = this.contentEl.createEl('form', { cls: 'pf2-import' });
-    const label = form.createEl('label', { text: 'Nazwa przeciwnika lub link do Archives of Nethys' });
-    const input = label.createEl('input', { type: 'text', placeholder: 'np. Goblin Warrior', attr: { autocomplete: 'off' } });
+    const label = form.createEl('label', { text: t('enemySearchLabel') });
+    const input = label.createEl('input', { type: 'text', placeholder: t('enemySearchExample'), attr: { autocomplete: 'off' } });
     input.required = true;
     const results = form.createDiv({ cls: 'pf2-results' });
     const errorEl = form.createDiv({ attr: { role: 'alert' } });
@@ -31,10 +32,10 @@ class EnemyModal extends Modal {
       const matches = creatures.filter(([name]) => words.every(word => name.toLowerCase().includes(word)));
       const rank = ([name]) => name.toLowerCase() === query ? 0 : name.toLowerCase().startsWith(query) ? 1 : 2;
       matches.sort((a, b) => rank(a) - rank(b));
-      if (!matches.length) results.setText('Brak wyników. Spróbuj innej nazwy lub wklej link.');
+      if (!matches.length) results.setText(t('noSearchResults'));
       for (const [name, level, path, legacy] of matches.slice(0, 30)) {
-        const description = [name, 'poz. ' + (level ?? '?'), path.startsWith('/NPCs') ? 'NPC' : 'Potwór'];
-        if (legacy) description.push('Legacy');
+        const description = [name, t('levelPrefix') + (level ?? '?'), path.startsWith('/NPCs') ? 'NPC' : t('monsterCategory')];
+        if (legacy) description.push(t('legacyEdition'));
         const option = results.createEl('button', { text: description.join(' · '), attr: { type: 'button' } });
         option.onclick = (event) => {
           event.preventDefault();
@@ -44,43 +45,43 @@ class EnemyModal extends Modal {
           submit.focus();
         };
       }
-      if (matches.length > 30) results.createEl('small', { text: 'Pierwsze 30 z ' + matches.length + ' wyników. Doprecyzuj nazwę.' });
+      if (matches.length > 30) results.createEl('small', { text: t('searchLimit', { count: matches.length }) });
     };
     const actions = form.createDiv({ cls: 'modal-button-container' });
-    const cancel = actions.createEl('button', { type: 'button', text: 'Anuluj' });
+    const cancel = actions.createEl('button', { type: 'button', text: t('cancel') });
     cancel.onclick = () => this.close();
-    const submit = actions.createEl('button', { type: 'submit', cls: 'mod-cta', text: 'Dodaj' });
+    const submit = actions.createEl('button', { type: 'submit', cls: 'mod-cta', text: t('add') });
     let busy = false;
     form.onsubmit = async (event) => {
       event.preventDefault();
       if (busy) return;
       if (!selectedUrl && !/^https:\/\//i.test(input.value.trim())) {
         results.querySelector('button')?.focus();
-        errorEl.setText('Wybierz przeciwnika z listy lub wklej link do karty.');
+        errorEl.setText(t('selectEnemyFirst'));
         return;
       }
       busy = true;
       submit.disabled = true;
       input.readOnly = true;
-      submit.setText('Pobieranie…');
+      submit.setText(t('downloading'));
       errorEl.empty();
       try {
         const stats = await importEnemy(selectedUrl || input.value.trim());
         if (!this.opened) return;
         const enemy = createEnemy(stats);
         await this.addEnemy(enemy);
-        if (enemy.initiative === null) new Notice('Brak modyfikatora Perception. Wpisz inicjatywę przeciwnika w tabeli.');
+        if (enemy.initiative === null) new Notice(t('missingPerception'));
         if (this.opened) this.close();
       } catch (error) {
         if (this.opened) {
-          errorEl.setText(error.message || 'Nie udało się dodać przeciwnika.');
+          errorEl.setText(error.message || t('addEnemyFailed'));
           input.focus();
         }
       } finally {
         busy = false;
         input.readOnly = false;
         submit.disabled = false;
-        submit.setText('Dodaj');
+        submit.setText(t('add'));
       }
     };
     input.focus();
@@ -101,51 +102,51 @@ class HpAdjustmentModal extends Modal {
 
   onOpen() {
     this.opened = true;
-    this.titleEl.setText('Zmień HP: ' + this.label);
+    this.titleEl.setText(t('adjustHpTitle') + this.label);
     const form = this.contentEl.createEl('form', { cls: 'pf2-import pf2-hp-adjustment' });
-    form.createEl('p', { text: 'Wpisz zmianę HP, np. -12 lub +5. Zmiana zostanie zastosowana do aktualnego HP.' });
-    const label = form.createEl('label', { text: 'Zmiana HP' });
-    const input = label.createEl('input', { type: 'text', placeholder: '-12, +5 lub 5', autocomplete: 'off' });
+    form.createEl('p', { text: t('hpChangeHelp') });
+    const label = form.createEl('label', { text: t('hpChange') });
+    const input = label.createEl('input', { type: 'text', placeholder: t('hpChangeExample'), autocomplete: 'off' });
     input.required = true;
     const errorEl = form.createDiv({ cls: 'pf2-adjust-error', attr: { role: 'alert', 'aria-live': 'polite' } });
     const actions = form.createDiv({ cls: 'modal-button-container' });
-    const cancel = actions.createEl('button', { type: 'button', text: 'Anuluj' });
+    const cancel = actions.createEl('button', { type: 'button', text: t('cancel') });
     cancel.onclick = () => this.close();
-    const submit = actions.createEl('button', { type: 'submit', cls: 'mod-cta', text: 'Zastosuj' });
+    const submit = actions.createEl('button', { type: 'submit', cls: 'mod-cta', text: t('apply') });
     let busy = false;
     form.onsubmit = async (event) => {
       event.preventDefault();
       if (busy) return;
       const source = input.value.trim();
       if (!/^[+-]?\d+$/.test(source)) {
-        errorEl.setText('Wpisz liczbę całkowitą, np. -12, +5 lub 5.');
+        errorEl.setText(t('invalidHpChange'));
         input.focus();
         return;
       }
       const delta = Number(source);
       if (!Number.isSafeInteger(delta)) {
-        errorEl.setText('Ta liczba jest za duża. Wpisz mniejszą wartość.');
+        errorEl.setText(t('hpChangeTooLarge'));
         input.focus();
         return;
       }
       busy = true;
       submit.disabled = true;
       input.readOnly = true;
-      submit.setText('Zapisywanie…');
+      submit.setText(t('saving'));
       errorEl.empty();
       try {
         await this.adjust(delta);
         if (this.opened) this.close();
       } catch (error) {
         if (this.opened) {
-          errorEl.setText(error.message || 'Nie udało się zmienić HP.');
+          errorEl.setText(error.message || t('hpChangeFailed'));
           input.focus();
         }
       } finally {
         busy = false;
         input.readOnly = false;
         submit.disabled = false;
-        submit.setText('Zastosuj');
+        submit.setText(t('apply'));
       }
     };
     input.focus();
@@ -170,12 +171,12 @@ class EncounterTable extends MarkdownRenderChild {
     this.plugin.tables.add(this);
     const panel = this.containerEl.createDiv({ cls: 'pf2-encounter' });
     const scroll = panel.createDiv({ cls: 'pf2-scroll' });
-    const table = scroll.createEl('table', { attr: { 'aria-label': 'Potyczka' } });
+    const table = scroll.createEl('table', { attr: { 'aria-label': t('encounterTable') } });
     const head = table.createEl('thead').createEl('tr');
-    for (const text of ['Nazwa', 'Token', 'Inicjatywa', 'AC', 'HP', 'Status', 'Persistent Damage', 'Przyciski kontrolne']) head.createEl('th', { text, attr: { scope: 'col' } });
+    for (const text of [t('enemyName'), t('tokenLabel'), t('initiative'), 'AC', 'HP', t('statusColumn'), t('damageColumn'), t('controls')]) head.createEl('th', { text, attr: { scope: 'col' } });
     this.body = table.createEl('tbody');
-    this.empty = panel.createEl('p', { text: 'W potyczce nie ma jeszcze przeciwników.' });
-    const add = panel.createEl('button', { text: 'Dodaj przeciwnika', cls: 'mod-cta', type: 'button' });
+    this.empty = panel.createEl('p', { text: t('emptyEncounter') });
+    const add = panel.createEl('button', { text: t('addEnemy'), cls: 'mod-cta', type: 'button' });
     add.onclick = () => new EnemyModal(this.plugin.app, (enemy) =>
       this.update((data) => data.enemies.push(enemy))).open();
     this.sync(this.data);
@@ -200,7 +201,7 @@ class EncounterTable extends MarkdownRenderChild {
     cells.hp = tr.createEl('td');
     const inputs = {};
     let hpLimit;
-    for (const [key, label] of [['token', 'Token'], ['initiative', 'Inicjatywa'], ['hp', 'Aktualne HP']]) {
+    for (const [key, label] of [['token', t('tokenLabel')], ['initiative', t('initiative')], ['hp', t('currentHp')]]) {
       const cell = cells[key];
       const number = key === 'hp' || key === 'initiative';
       const input = cell.createEl('input', { type: number ? 'number' : 'text', cls: 'pf2-' + key });
@@ -211,12 +212,12 @@ class EncounterTable extends MarkdownRenderChild {
         input.required = true;
         hpLimit = cell.createSpan();
         const adjust = cell.createEl('button', { cls: 'pf2-hp-adjust', text: '±', type: 'button' });
-        adjust.title = 'Zmień HP względem aktualnej wartości';
-        adjust.setAttribute('aria-label', 'Zmień HP: ' + enemy.name);
+        adjust.title = t('adjustHpHint');
+        adjust.setAttribute('aria-label', t('adjustHpTitle') + enemy.name);
         adjust.onclick = () => new HpAdjustmentModal(this.plugin.app, link.textContent || enemy.name, (delta) =>
           this.update((data) => {
             const target = data.enemies.find((entry) => entry.id === enemy.id);
-            if (!target) throw new Error('Tego przeciwnika nie ma już w potyczce.');
+            if (!target) throw new Error(t('enemyMissing'));
             target.hp = Math.max(0, Math.min(target.maxHp, target.hp + delta));
           })).open();
       }
@@ -229,7 +230,7 @@ class EncounterTable extends MarkdownRenderChild {
       };
       input.onchange = async () => {
         if (!input.reportValidity() || (number && input.value !== '' && !Number.isSafeInteger(input.valueAsNumber))) {
-          new Notice('Wpisz poprawną wartość pola „' + label + '”.');
+          new Notice(t('invalidField', { field: label }));
           input.value = String(current()?.[key] ?? '');
           return;
         }
@@ -238,8 +239,8 @@ class EncounterTable extends MarkdownRenderChild {
         try {
           await this.update((data) => {
             const target = data.enemies.find((entry) => entry.id === enemy.id);
-            if (!target) throw new Error('Ten przeciwnik został już usunięty.');
-            if (target[key] !== expected && target[key] !== value) throw new Error('To pole zmieniło się w innej edycji. Otwórz ponownie tabelę.');
+            if (!target) throw new Error(t('enemyRemoved'));
+            if (target[key] !== expected && target[key] !== value) throw new Error(t('fieldConflict'));
             target[key] = value;
           });
           original = value;
@@ -258,8 +259,8 @@ class EncounterTable extends MarkdownRenderChild {
       new StatusModal(this.plugin.app, link.textContent || enemy.name, current.statuses, (entries) =>
         this.update((data) => {
           const target = data.enemies.find((entry) => entry.id === enemy.id);
-          if (!target) throw new Error('Tego przeciwnika nie ma już w potyczce.');
-          if (JSON.stringify(target.statuses) !== original) throw new Error('Statusy zmieniły się w innej edycji. Otwórz okno ponownie.');
+          if (!target) throw new Error(t('enemyMissing'));
+          if (JSON.stringify(target.statuses) !== original) throw new Error(t('statusConflict'));
           target.statuses = entries;
         })).open();
     };
@@ -271,34 +272,34 @@ class EncounterTable extends MarkdownRenderChild {
       new PersistentDamageModal(this.plugin.app, link.textContent || enemy.name, current.persistentDamage, (entries) =>
         this.update((data) => {
           const target = data.enemies.find((entry) => entry.id === enemy.id);
-          if (!target) throw new Error('Tego przeciwnika nie ma już w potyczce.');
-          if (JSON.stringify(target.persistentDamage) !== original) throw new Error('Obrażenia zmieniły się w innej edycji. Otwórz okno ponownie.');
+          if (!target) throw new Error(t('enemyMissing'));
+          if (JSON.stringify(target.persistentDamage) !== original) throw new Error(t('damageConflict'));
           target.persistentDamage = entries;
         })).open();
     };
     const actions = tr.createEl('td').createDiv({ cls: 'pf2-row-actions' });
-    const copy = actions.createEl('button', { text: 'Kopiuj', type: 'button' });
+    const copy = actions.createEl('button', { text: t('copyEnemy'), type: 'button' });
     copy.onclick = async () => {
       try {
         await this.update((data) => {
           const target = data.enemies.find((entry) => entry.id === enemy.id);
-          if (!target) throw new Error('Ten przeciwnik został już usunięty.');
+          if (!target) throw new Error(t('enemyRemoved'));
           data.enemies.push(createEnemy(target));
         });
       } catch (error) { new Notice(error.message); }
     };
-    const remove = actions.createEl('button', { cls: 'mod-warning', text: 'Usuń', type: 'button', attr: { 'aria-label': 'Usuń z potyczki: ' + enemy.name } });
+    const remove = actions.createEl('button', { cls: 'mod-warning', text: t('remove'), type: 'button', attr: { 'aria-label': t('removeEnemyLabel') + enemy.name } });
     remove.onclick = () => {
       const current = this.data.enemies.find((entry) => entry.id === enemy.id);
       if (!current) return;
       const name = link.textContent || current.name;
       const label = current.token ? name + ' — ' + current.token : name;
       const modal = new Modal(this.plugin.app);
-      modal.titleEl.setText('Usunąć przeciwnika?');
-      modal.contentEl.createEl('p', { text: 'Czy na pewno chcesz usunąć „' + label + '” z potyczki?' });
+      modal.titleEl.setText(t('confirmRemovalTitle'));
+      modal.contentEl.createEl('p', { text: t('confirmRemoval', { enemy: label }) });
       const buttons = modal.contentEl.createDiv({ cls: 'modal-button-container' });
-      const cancel = buttons.createEl('button', { text: 'Anuluj', type: 'button' });
-      const confirm = buttons.createEl('button', { cls: 'mod-warning', text: 'Usuń', type: 'button' });
+      const cancel = buttons.createEl('button', { text: t('cancel'), type: 'button' });
+      const confirm = buttons.createEl('button', { cls: 'mod-warning', text: t('remove'), type: 'button' });
       cancel.onclick = () => modal.close();
       confirm.onclick = async () => {
         confirm.disabled = true;
@@ -335,15 +336,15 @@ class EncounterTable extends MarkdownRenderChild {
       const row = this.rows.get(enemy.id) || this.createRow(enemy);
       this.rows.set(enemy.id, row);
       row.link.setText(label);
-      row.adjust.setAttribute('aria-label', 'Zmień HP: ' + label);
+      row.adjust.setAttribute('aria-label', t('adjustHpTitle') + label);
       row.link.href = enemy.url;
       row.ac.setText(String(enemy.ac));
       const statusText = formatStatuses(enemy.statuses);
-      row.statuses.setText(statusText || 'Ustaw statusy');
-      row.statuses.setAttribute('aria-label', 'Edytuj statusy: ' + label + (statusText ? ' — ' + statusText : ''));
+      row.statuses.setText(statusText || t('setConditions'));
+      row.statuses.setAttribute('aria-label', t('editConditions') + label + (statusText ? ' — ' + statusText : ''));
       const damageText = enemy.persistentDamage.map(({ type, value }) => value + ' ' + type).join(', ');
-      row.damage.setText(damageText || 'Ustaw obrażenia');
-      row.damage.setAttribute('aria-label', 'Edytuj Persistent Damage: ' + label + (damageText ? ' — ' + damageText : ''));
+      row.damage.setText(damageText || t('setDamage'));
+      row.damage.setAttribute('aria-label', t('editDamage') + label + (damageText ? ' — ' + damageText : ''));
       row.inputs.hp.max = String(enemy.maxHp);
       row.hpLimit.setText(' / ' + enemy.maxHp);
       for (const [key, input] of Object.entries(row.inputs)) {
@@ -358,7 +359,7 @@ module.exports = class PathfinderSession extends Plugin {
   onload() {
     this.tables = new Set();
     this.addCommand({
-      id: 'insert-encounter', name: 'Wstaw tabelę potyczki',
+      id: 'insert-encounter', name: t('insertEncounter'),
       editorCallback: (editor) => {
         const line = editor.getCursor().line;
         const text = editor.getLine(line);
@@ -373,7 +374,7 @@ module.exports = class PathfinderSession extends Plugin {
       try {
         const data = readEncounter(source);
         const file = this.app.vault.getAbstractFileByPath(ctx.sourcePath);
-        if (!(file instanceof TFile)) throw new Error('Nie znaleziono notatki z potyczką.');
+        if (!(file instanceof TFile)) throw new Error(t('noteMissing'));
         ctx.addChild(new EncounterTable(this, el, file, data));
       } catch (error) { el.createEl('p', { text: error.message, attr: { role: 'alert' } }); }
     });
@@ -381,7 +382,7 @@ module.exports = class PathfinderSession extends Plugin {
 
   async updateEncounter(file, id, container, mutate) {
     const { vault, workspace } = this.app;
-    if (vault.getAbstractFileByPath(file.path) !== file) throw new Error('Notatka z tą potyczką już nie istnieje.');
+    if (vault.getAbstractFileByPath(file.path) !== file) throw new Error(t('noteDeleted'));
     const edit = (text) => {
       const block = locateEncounter(text, id);
       mutate(block.data);

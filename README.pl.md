@@ -14,6 +14,8 @@ Przy aktualizacji wyłącz wtyczkę, zastąp te trzy pliki i włącz ją ponowni
 
 ## Pierwsza potyczka
 
+Wtyczka korzysta z języka interfejsu Obsidiana. Obsługuje polski i angielski. Dla pozostałych języków wyświetla angielskie teksty. Nazwy stworzeń i statusów z podręcznika pozostają po angielsku.
+
 1. Ustaw kursor w pustym wierszu notatki. Otwórz paletę poleceń i wybierz **Pathfinder Session: Wstaw tabelę potyczki**.
 2. W widoku czytania lub podglądzie na żywo kliknij **Dodaj przeciwnika**.
 3. Wpisz fragment angielskiej nazwy, np. `goblin`, i wybierz wynik. Lista pokazuje do 30 dopasowań wraz z poziomem, rodzajem karty i ewentualnym oznaczeniem Legacy. Możesz też wkleić link do karty, np. [Goblin Warrior](https://2e.aonprd.com/NPCs.aspx?ID=3024). Wtyczka obsługuje adresy `Monsters.aspx` i `NPCs.aspx` w domenie `2e.aonprd.com`.

@@ -1,3 +1,4 @@
+const { t } = require('./i18n');
 const { Modal } = require('obsidian');
 
 class PersistentDamageModal extends Modal {
@@ -9,13 +10,13 @@ class PersistentDamageModal extends Modal {
   }
 
   onOpen() {
-    this.titleEl.setText('Persistent Damage: ' + this.label);
+    this.titleEl.setText(t('damageTitle') + this.label);
     const list = this.contentEl.createDiv({ cls: 'pf2-status-list' });
     const addRow = ({ type, value }) => {
       const row = list.createDiv({ cls: 'pf2-status-row pf2-damage-row' });
-      const typeInput = row.createEl('input', { type: 'text', value: type, placeholder: 'np. fire', attr: { 'aria-label': 'Typ obrażeń' } });
-      row.createEl('input', { type: 'text', value, placeholder: 'np. 1d6', attr: { 'aria-label': 'Wartość obrażeń' } });
-      const remove = row.createEl('button', { type: 'button', text: 'Usuń wpis' });
+      const typeInput = row.createEl('input', { type: 'text', value: type, placeholder: t('damageTypeExample'), attr: { 'aria-label': t('damageType') } });
+      row.createEl('input', { type: 'text', value, placeholder: t('damageAmountExample'), attr: { 'aria-label': t('damageAmount') } });
+      const remove = row.createEl('button', { type: 'button', text: t('removeDamage') });
       remove.onclick = (event) => {
         event.stopPropagation();
         row.remove();
@@ -23,12 +24,12 @@ class PersistentDamageModal extends Modal {
       return typeInput;
     };
     this.entries.forEach(addRow);
-    const add = this.contentEl.createEl('button', { type: 'button', text: 'Dodaj obrażenia' });
+    const add = this.contentEl.createEl('button', { type: 'button', text: t('addDamage') });
     add.onclick = () => addRow({ type: '', value: '' }).focus();
     const errorEl = this.contentEl.createDiv({ cls: 'pf2-damage-error', attr: { role: 'alert' } });
     const buttons = this.contentEl.createDiv({ cls: 'modal-button-container' });
-    const cancel = buttons.createEl('button', { type: 'button', text: 'Anuluj' });
-    const save = buttons.createEl('button', { type: 'button', text: 'Zapisz', cls: 'mod-cta' });
+    const cancel = buttons.createEl('button', { type: 'button', text: t('cancel') });
+    const save = buttons.createEl('button', { type: 'button', text: t('save'), cls: 'mod-cta' });
     cancel.onclick = () => this.close();
     save.onclick = async () => {
       if (save.disabled) return;
@@ -37,7 +38,7 @@ class PersistentDamageModal extends Modal {
         return { type: type.value.trim(), value: value.value.trim() };
       });
       if (entries.some(({ type, value }) => !type || !value)) {
-        errorEl.setText('Uzupełnij typ i wartość każdego wpisu lub usuń pusty wiersz.');
+        errorEl.setText(t('incompleteDamage'));
         return;
       }
       save.disabled = true;

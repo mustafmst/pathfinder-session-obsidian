@@ -1,3 +1,4 @@
+const { t } = require('./i18n');
 const { Modal } = require('obsidian');
 
 // Player Core condition index, plus Cursebound from Player Core 2.
@@ -44,24 +45,24 @@ class StatusModal extends Modal {
   }
 
   onOpen() {
-    this.titleEl.setText('Statusy: ' + this.label);
+    this.titleEl.setText(t('conditionsTitle') + this.label);
     const panel = this.contentEl.createDiv({ cls: 'pf2-status-form' });
     const picker = panel.createDiv({ cls: 'pf2-status-row' });
-    const select = picker.createEl('select', { attr: { 'aria-label': 'Status z podręcznika' } });
-    select.createEl('option', { text: 'Wybierz status…', value: '' });
+    const select = picker.createEl('select', { attr: { 'aria-label': t('rulebookCondition') } });
+    select.createEl('option', { text: t('selectCondition'), value: '' });
     for (const name of CONDITIONS) select.createEl('option', { text: name, value: name });
-    const add = picker.createEl('button', { type: 'button', text: 'Dodaj' });
+    const add = picker.createEl('button', { type: 'button', text: t('add') });
     add.disabled = true;
     select.onchange = () => { add.disabled = !select.value; };
     const customRow = panel.createDiv({ cls: 'pf2-status-row' });
-    const custom = customRow.createEl('input', { type: 'text', placeholder: 'Własny status', attr: { 'aria-label': 'Nazwa własnego statusu' } });
-    const customAdd = customRow.createEl('button', { type: 'button', text: 'Dodaj własny' });
+    const custom = customRow.createEl('input', { type: 'text', placeholder: t('customCondition'), attr: { 'aria-label': t('customConditionName') } });
+    const customAdd = customRow.createEl('button', { type: 'button', text: t('addCustomCondition') });
     const list = panel.createDiv({ cls: 'pf2-status-list' });
     const errorEl = panel.createDiv({ attr: { role: 'alert' } });
     const addEntry = (name) => {
       if (!name) return;
       if (name !== 'Persistent Damage' && this.entries.some((entry) => entry.name.toLowerCase() === name.toLowerCase())) {
-        errorEl.setText('Ten status jest już na liście.');
+        errorEl.setText(t('duplicateCondition'));
         return;
       }
       errorEl.empty();
@@ -91,14 +92,14 @@ class StatusModal extends Modal {
         if (numeric || entry.name === 'Stunned' || entry.name === 'Persistent Damage') {
           const value = row.createEl('input', {
             type: numeric ? 'number' : 'text', value: entry.value,
-            placeholder: entry.name === 'Persistent Damage' ? 'np. 1d6 fire' : '',
-            attr: { 'aria-label': 'Wartość: ' + entry.name },
+            placeholder: entry.name === 'Persistent Damage' ? t('damageExample') : '',
+            attr: { 'aria-label': t('conditionValue') + entry.name },
           });
           value.required = true;
           if (numeric) { value.min = '1'; value.step = '1'; }
           value.oninput = () => { entry.value = value.value; };
         }
-        const remove = row.createEl('button', { type: 'button', text: 'Usuń', attr: { 'aria-label': 'Usuń status: ' + entry.name } });
+        const remove = row.createEl('button', { type: 'button', text: t('remove'), attr: { 'aria-label': t('removeCondition') + entry.name } });
         remove.onclick = (event) => {
           event.stopPropagation();
           this.entries = this.entries.filter((item) => item !== entry);
@@ -108,8 +109,8 @@ class StatusModal extends Modal {
     };
     render();
     const actions = panel.createDiv({ cls: 'modal-button-container' });
-    const cancel = actions.createEl('button', { type: 'button', text: 'Anuluj' });
-    const submit = actions.createEl('button', { type: 'button', cls: 'mod-cta', text: 'Zapisz' });
+    const cancel = actions.createEl('button', { type: 'button', text: t('cancel') });
+    const submit = actions.createEl('button', { type: 'button', cls: 'mod-cta', text: t('save') });
     cancel.onclick = () => this.close();
     submit.onclick = async () => {
       if (submit.disabled) return;
@@ -117,7 +118,7 @@ class StatusModal extends Modal {
       if (entries.some(({ name, value }) => NUMERIC.has(name)
         ? !Number.isSafeInteger(Number(value)) || Number(value) < 1
         : (name === 'Stunned' || name === 'Persistent Damage') && !value)) {
-        errorEl.setText('Uzupełnij poprawną wartość statusu.');
+        errorEl.setText(t('invalidCondition'));
         return;
       }
       submit.disabled = true;

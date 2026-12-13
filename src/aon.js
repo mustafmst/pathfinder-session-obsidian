@@ -1,7 +1,8 @@
+const { t } = require('./i18n');
 const { requestUrl } = require("obsidian");
 
 const ORIGIN = "https://2e.aonprd.com";
-const LINK_ERROR = "Wklej link do karty stworzenia lub BN-a z Archives of Nethys (Pathfinder 2e).";
+const LINK_ERROR = t('invalidCreatureUrl');
 
 function creatureUrl(rawUrl) {
   let url;
@@ -43,7 +44,7 @@ function parseEnemy(html, url) {
   const level = /(?:Creature|NPC)\s*[+−–-]?\s*\d+\s*$/i;
   const heading = headings.find((node) => level.test(node.textContent));
   const name = heading?.textContent.replace(level, "").replace(/\s+/g, " ").trim();
-  if (!name) throw new Error("Strona nie zawiera rozpoznawalnej karty przeciwnika.");
+  if (!name) throw new Error(t('unrecognizedStatBlock'));
 
   // Isolate this stat block from the introductory description and family entries.
   const range = document.createRange();
@@ -82,7 +83,7 @@ function parseEnemy(html, url) {
   const ac = field("AC");
   const maxHp = field("HP");
   if (ac === null || ac < 0 || maxHp === null || maxHp < 0) {
-    throw new Error("Nie udało się odczytać AC lub HP z karty. Sprawdź link i układ statystyk na stronie.");
+    throw new Error(t('missingDefenses'));
   }
   return { name, ac, maxHp, perception: field("Perception"), url };
 }
@@ -99,12 +100,12 @@ async function importEnemy(rawUrl) {
       }),
     ]);
   } catch {
-    throw new Error("Nie udało się połączyć z Archives of Nethys. Sprawdź połączenie i spróbuj ponownie.");
+    throw new Error(t('connectionFailed'));
   } finally {
     clearTimeout(timer);
   }
   if (response.status < 200 || response.status >= 300) {
-    throw new Error(`Archives of Nethys zwróciło błąd HTTP ${response.status}. Sprawdź link lub spróbuj ponownie później.`);
+    throw new Error(t('httpError', { code: response.status }));
   }
   return parseEnemy(response.text, url);
 }

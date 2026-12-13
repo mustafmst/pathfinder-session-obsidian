@@ -1,3 +1,4 @@
+const { t } = require('./i18n');
 const LANGUAGE = 'pf2-encounter';
 
 function newId() {
@@ -39,10 +40,10 @@ function validEnemy(enemy) {
 
 function readEncounter(source) {
   let data;
-  try { data = JSON.parse(source); } catch { throw new Error('Dane potyczki nie są poprawnym JSON-em. Sprawdź blok w trybie źródłowym.'); }
+  try { data = JSON.parse(source); } catch { throw new Error(t('invalidEncounterJson')); }
   if (data?.version !== 1 || typeof data.id !== 'string' || !data.id || !Array.isArray(data.enemies)
       || !data.enemies.every(validEnemy) || new Set(data.enemies.map((e) => e.id)).size !== data.enemies.length) {
-    throw new Error('Nieprawidłowy format danych potyczki. Sprawdź blok w trybie źródłowym.');
+    throw new Error(t('invalidEncounterData'));
   }
   for (const enemy of data.enemies) {
     enemy.token ??= '';
@@ -87,14 +88,14 @@ function locateEncounter(text, id) {
         let candidate;
         try { candidate = JSON.parse(source); } catch { /* An unrelated block can be unfinished. */ }
         if (candidate?.id === id) {
-          if (match) throw new Error('Dwie tabele mają ten sam identyfikator. Wstaw nową tabelę poleceniem wtyczki.');
+          if (match) throw new Error(t('duplicateEncounterId'));
           match = { ...open, to: line.index, data: readEncounter(source) };
         }
       }
       open = null;
     }
   }
-  if (!match) throw new Error('Nie znaleziono tej potyczki w notatce. Otwórz ponownie jej podgląd.');
+  if (!match) throw new Error(t('encounterMissing'));
   return match;
 }
 

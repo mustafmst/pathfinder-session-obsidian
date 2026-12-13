@@ -14,12 +14,12 @@ To update, disable the plugin, replace those three files, and enable it again.
 
 ## Your first encounter
 
-The plugin interface is in Polish. The steps below use the labels you’ll see in Obsidian.
+The plugin follows Obsidian’s interface language. Polish and English are available, with English as the fallback. Creature and condition names use the English Pathfinder terminology.
 
-1. Place the cursor on a blank line in your session note. Open the command palette and select **Pathfinder Session: Wstaw tabelę potyczki** (Insert encounter table).
-2. In Reading view or Live Preview, click **Dodaj przeciwnika** (Add enemy).
+1. Place the cursor on a blank line in your session note. Open the command palette and select **Pathfinder Session: Insert encounter table**.
+2. In Reading view or Live Preview, click **Add enemy**.
 3. Type part of a creature’s English name, such as `goblin`, and select a result. The list shows up to 30 matches with their level, creature category, and Legacy label where applicable. You can also paste a stat block URL such as [Goblin Warrior](https://2e.aonprd.com/NPCs.aspx?ID=3024). The plugin accepts `Monsters.aspx` and `NPCs.aspx` links on `2e.aonprd.com`.
-4. Click **Dodaj** (Add). The plugin imports the name, AC, HP, and Perception modifier, then rolls 1d20 plus Perception for initiative. If the stat block omits Perception, enter initiative manually.
+4. Click **Add**. The plugin imports the name, AC, HP, and Perception modifier, then rolls 1d20 plus Perception for initiative. If the stat block omits Perception, enter initiative manually.
 
 ## Running combat
 
@@ -28,12 +28,12 @@ The table sorts enemies by descending initiative. Click a creature’s name to o
 | Column | How to use it |
 | --- | --- |
 | Token | Enter a label such as `red 2` to identify the miniature. |
-| Inicjatywa (Initiative) | Enter a different result, for example after rolling Stealth. The table reorders automatically. |
+| Initiative | Enter a different result, for example after rolling Stealth. The table reorders automatically. |
 | AC | Read the Armor Class imported from the stat block. |
 | HP | Enter current HP directly or click **±** to apply a change. Enter `-12` for 12 damage or `+5` for 5 healing. HP stays between zero and maximum HP. |
-| Status | Select a condition or add a custom one. Set values such as `Frightened 2` and add multiple effects before clicking **Zapisz** (Save). |
-| Persistent Damage | Add a separate type and amount for each effect, such as `fire` with `1d6` and `bleed` with `3`. Click **Zapisz** to save the list. |
-| Przyciski kontrolne (Controls) | **Kopiuj** (Copy) creates a fresh enemy with full HP, a new initiative roll, an empty token label, and no effects. **Usuń** (Remove) asks for confirmation. |
+| Conditions | Select a condition or add a custom one. Set values such as `Frightened 2` and add multiple effects before clicking **Save**. |
+| Persistent Damage | Add a separate type and amount for each effect, such as `fire` with `1d6` and `bleed` with `3`. Click **Save** to save the list. |
+| Actions | **Copy** creates a fresh enemy with full HP, a new initiative roll, an empty token label, and no effects. **Remove** asks for confirmation. |
 
 Resolve effects manually. For example, roll the damage for `1d6 fire` and subtract the result with **±**.
 
