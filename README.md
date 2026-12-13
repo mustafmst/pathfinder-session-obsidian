@@ -32,7 +32,7 @@ The table sorts enemies by descending initiative. Click a creature’s name to o
 | AC | Read the Armor Class imported from the stat block. |
 | HP | Enter current HP directly or click **±** to apply a change. Enter `-12` for 12 damage or `+5` for 5 healing. HP stays between zero and maximum HP. |
 | Conditions | Select a condition or add a custom one. Set values such as `Frightened 2` and add multiple effects before clicking **Save**. |
-| Persistent Damage | Add a separate type and amount for each effect, such as `fire` with `1d6` and `bleed` with `3`. Click **Save** to save the list. |
+| Persistent damage | Add a separate type and amount for each effect, such as `fire` with `1d6` and `bleed` with `3`. Click **Save** to save the list. |
 | Actions | **Copy** creates a fresh enemy with full HP, a new initiative roll, an empty token label, and no effects. **Remove** asks for confirmation. |
 
 Resolve effects manually. For example, roll the damage for `1d6 fire` and subtract the result with **±**.
@@ -43,6 +43,12 @@ Each encounter lives in its own `pf2-encounter` code block in the Markdown file.
 
 Search uses a bundled local index. You can run saved encounters and copy enemies offline. Importing a new stat block requires a connection to Archives of Nethys.
 
+## Privacy and network use
+
+Search runs locally. Importing a creature sends an HTTPS request to `2e.aonprd.com` with the stat block ID and selected options such as Elite. Clicking a creature’s name opens its page in your browser. The plugin never sends note contents, encounter state or typed search terms. It requires no account and collects no telemetry.
+
+Only the manual development command `make update-index` downloads the index from `elasticsearch.aonprd.com`.
+
 ## Building from source
 
 Use Node.js 18 or later and Make. Packaging also requires `zip`.
@@ -50,7 +56,7 @@ Use Node.js 18 or later and Make. Packaging also requires `zip`.
 | Command | Result |
 | --- | --- |
 | `make` or `make build` | Builds the plugin in `dist/pathfinder-session/`. You can also run `npm run build`. |
-| `make check` | Builds the plugin and checks JavaScript syntax, plugin ID, and version consistency. |
+| `make check` | Builds the plugin, checks JavaScript syntax, plugin ID and version consistency, and runs tests with a simulated Obsidian API. |
 | `make package` | Runs `make check` and creates `dist/pathfinder-session.zip`. |
 | `make release` | Runs `make check`, tags HEAD with the version in `manifest.json`, and pushes the tag to `origin`. |
 | `make update-index` | Refreshes the Archives of Nethys index in `src/creatures.js`. Commit the updated index. |
@@ -65,3 +71,9 @@ make release
 ```
 
 GitHub Actions verifies the tag against the manifest, runs `make package`, and publishes a release with `main.js`, `manifest.json`, `styles.css`, and the ZIP archive for manual installation.
+
+## License and credits
+
+The plugin code uses the [MIT license](LICENSE). The index of names, levels, links and Legacy flags comes from [Archives of Nethys](https://2e.aonprd.com/Licenses.aspx). Third-party data is outside the scope of the MIT license. [Contact the maintainer](https://github.com/mustafmst/pathfinder-session-obsidian/issues).
+
+Pathfinder Session uses trademarks and/or copyrights owned by Paizo Inc., used under Paizo’s Community Use Policy (paizo.com/licenses/communityuse). We are expressly prohibited from charging you to use or access this content. Pathfinder Session is not published, endorsed, or specifically approved by Paizo. For more information about Paizo Inc. and Paizo products, visit paizo.com.

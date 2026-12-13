@@ -9,6 +9,7 @@ build:
 
 check: build
 	node --check $(OUTPUT)/main.js
+	node --test tests/plugin.test.cjs
 	node -e 'const m = require("./manifest.json"); if (m.id !== "$(PLUGIN)" || m.version !== require("./package.json").version) throw Error("Sprawdź ID wtyczki i zgodność wersji manifest.json oraz package.json")'
 
 package: check

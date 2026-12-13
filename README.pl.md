@@ -32,7 +32,7 @@ Tabela sortuje przeciwników malejąco według inicjatywy. Kliknięcie nazwy otw
 | AC | Odczytaj klasę pancerza z zaimportowanej karty. |
 | HP | Wpisz bieżące HP lub użyj **±**. Zmiana `-12` zadaje 12 obrażeń, a `+5` leczy 5 HP. Wynik mieści się między zerem a maksymalnym HP. |
 | Status | Wybierz status z listy albo dodaj własny. Możesz ustawić wartości, np. `Frightened 2`, i dodać kilka efektów przed kliknięciem **Zapisz**. |
-| Persistent Damage | Dodaj osobne wpisy z typem i wartością, np. `fire` i `1d6` oraz `bleed` i `3`. Zatwierdź listę przyciskiem **Zapisz**. |
+| Obrażenia trwałe | Dodaj osobne wpisy z typem i wartością, np. `fire` i `1d6` oraz `bleed` i `3`. Zatwierdź listę przyciskiem **Zapisz**. |
 | Przyciski kontrolne | **Kopiuj** tworzy przeciwnika z pełnym HP, nowym rzutem inicjatywy, pustym tokenem i bez efektów. **Usuń** wymaga potwierdzenia. |
 
 Efekty rozliczasz ręcznie. Przykładowo po rzucie za `1d6 fire` odejmij wynik przyciskiem **±**.
@@ -43,6 +43,12 @@ Każda potyczka zapisuje się w osobnym bloku `pf2-encounter` w pliku Markdown. 
 
 Wyszukiwanie korzysta z lokalnego indeksu. Możesz prowadzić zapisaną potyczkę i kopiować przeciwników offline. Import nowej karty wymaga połączenia z Archives of Nethys.
 
+## Prywatność i połączenia sieciowe
+
+Wyszukiwanie działa lokalnie. Podczas importu wtyczka wysyła do `2e.aonprd.com` żądanie HTTPS z identyfikatorem karty i wybranymi opcjami, np. wariantem Elite. Kliknięcie nazwy przeciwnika otwiera jego kartę w przeglądarce. Wtyczka nie wysyła treści notatek, stanu potyczki ani wpisywanych nazw. Nie wymaga konta i nie zbiera telemetrii.
+
+Tylko uruchamiane ręcznie polecenie deweloperskie `make update-index` pobiera indeks z `elasticsearch.aonprd.com`.
+
 ## Budowanie ze źródeł
 
 Do budowania wystarczy Node.js 18 lub nowszy i Make. Tworzenie paczki wymaga także programu `zip`.
@@ -50,7 +56,7 @@ Do budowania wystarczy Node.js 18 lub nowszy i Make. Tworzenie paczki wymaga tak
 | Polecenie | Działanie |
 | --- | --- |
 | `make` lub `make build` | Buduje wtyczkę w `dist/pathfinder-session/`. Możesz też użyć `npm run build`. |
-| `make check` | Buduje wtyczkę, sprawdza składnię, ID i zgodność wersji. |
+| `make check` | Buduje wtyczkę, sprawdza składnię, ID i zgodność wersji oraz uruchamia testy z symulowanym API Obsidiana. |
 | `make package` | Wykonuje `make check` i tworzy `dist/pathfinder-session.zip`. |
 | `make release` | Wykonuje `make check`, oznacza HEAD wersją z `manifest.json` i wypycha tag do `origin`. |
 | `make update-index` | Pobiera aktualny indeks AoN do `src/creatures.js`. Uwzględnij zmiany indeksu w commicie. |
@@ -65,3 +71,9 @@ make release
 ```
 
 GitHub Actions sprawdza zgodność wersji z tagiem, wykonuje `make package` i publikuje wydanie z plikami `main.js`, `manifest.json`, `styles.css` oraz archiwum ZIP do ręcznej instalacji.
+
+## Licencja i źródła
+
+Kod wtyczki jest dostępny na [licencji MIT](LICENSE). Indeks nazw, poziomów, odnośników i oznaczeń Legacy pochodzi z [Archives of Nethys](https://2e.aonprd.com/Licenses.aspx). Licencja MIT nie obejmuje danych zewnętrznych. [Kontakt z autorem](https://github.com/mustafmst/pathfinder-session-obsidian/issues).
+
+Pathfinder Session uses trademarks and/or copyrights owned by Paizo Inc., used under Paizo’s Community Use Policy (paizo.com/licenses/communityuse). We are expressly prohibited from charging you to use or access this content. Pathfinder Session is not published, endorsed, or specifically approved by Paizo. For more information about Paizo Inc. and Paizo products, visit paizo.com.

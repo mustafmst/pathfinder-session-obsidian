@@ -36,10 +36,14 @@ function creatureUrl(rawUrl) {
 }
 
 function parseEnemy(html, url) {
-  // A template keeps the downloaded markup inert, including images and scripts.
-  const template = document.createElement("template");
-  template.innerHTML = html;
-  const root = template.content.querySelector('[id$="DetailedOutput"]') || template.content;
+  // Parse in a document without a browsing context. Never attach downloaded
+  // nodes to the UI or let embedded resources trigger network requests.
+  const doc = document.implementation.createHTMLDocument("");
+  const range = doc.createRange();
+  range.selectNodeContents(doc.body);
+  const fragment = range.createContextualFragment(html);
+  for (const node of fragment.querySelectorAll("script, style, template")) node.remove();
+  const root = fragment.querySelector('[id$="DetailedOutput"]') || fragment;
   const headings = [...root.querySelectorAll("h1, h2, h3")];
   const level = /(?:Creature|NPC)\s*[+−–-]?\s*\d+\s*$/i;
   const heading = headings.find((node) => level.test(node.textContent));
@@ -47,7 +51,6 @@ function parseEnemy(html, url) {
   if (!name) throw new Error(t('unrecognizedStatBlock'));
 
   // Isolate this stat block from the introductory description and family entries.
-  const range = document.createRange();
   range.selectNodeContents(root);
   range.setStartAfter(heading);
   const nextHeading = headings.slice(headings.indexOf(heading) + 1)
@@ -63,7 +66,6 @@ function parseEnemy(html, url) {
       parts.push(node.textContent.replace(/\s+/g, " "));
       return;
     }
-    if (["SCRIPT", "STYLE", "TEMPLATE"].includes(node.nodeName)) return;
     const boundary = ["BR", "HR", "DIV", "P", "TR", "LI"].includes(node.nodeName);
     if (boundary) parts.push("\n");
     for (const child of node.childNodes) collect(child);
