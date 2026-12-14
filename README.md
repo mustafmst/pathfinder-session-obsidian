@@ -4,6 +4,10 @@
 
 Run Pathfinder 2e encounters directly in your Obsidian session notes. Search for a creature, import its stats from Archives of Nethys, and track initiative, HP, and effects for each token.
 
+## What’s new in 0.3.0
+
+Track players alongside enemies with a shared round counter and turn order in each note. Record each player’s Perception modifier and pause individual enemies or entire encounters without clearing initiative.
+
 ## Installation and updates
 
 1. Download `pathfinder-session.zip` from [GitHub Releases](https://github.com/mustafmst/pathfinder-session-obsidian/releases) and extract it. If you build from source, use the `dist/pathfinder-session/` folder.
@@ -33,7 +37,7 @@ The table sorts enemies by descending initiative. Click a creature’s name to o
 | HP | Enter current HP directly or click **±** to apply a change. Enter `-12` for 12 damage or `+5` for 5 healing. HP stays between zero and maximum HP. |
 | Conditions | Select a condition or add a custom one. Set values such as `Frightened 2` and add multiple effects before clicking **Save**. |
 | Persistent damage | Add a separate type and amount for each effect, such as `fire` with `1d6` and `bleed` with `3`. Click **Save** to save the list. |
-| Actions | **Copy** creates a fresh enemy with full HP, a new initiative roll, an empty token label, and no effects. **Remove** asks for confirmation. |
+| Actions | **Deactivate** skips this enemy in turn order. **Activate** restores it with its saved initiative. **Copy** creates a fresh enemy with full HP, a new initiative roll, an empty token label, and no effects. **Remove** asks for confirmation. |
 
 Resolve effects manually. For example, roll the damage for `1d6 fire` and subtract the result with **±**.
 
@@ -48,6 +52,14 @@ Search uses a bundled local index. You can run saved encounters and copy enemies
 Search runs locally. Importing a creature sends an HTTPS request to `2e.aonprd.com` with the stat block ID and selected options such as Elite. Clicking a creature’s name opens its page in your browser. The plugin never sends note contents, encounter state or typed search terms. It requires no account and collects no telemetry.
 
 Only the manual development command `make update-index` downloads the index from `elasticsearch.aonprd.com`.
+
+## Players and turn order
+
+Use **Insert player table** and **Add player** to enter character names, player names, initiative, and Perception modifiers. Edit these fields directly in the table. Conditions and persistent damage use the same dialogs as enemies. Use **Remove** at the end of the row to remove a row.
+
+Use **Insert turn tracker** once per note. Use **Deactivate table** beside **Add enemy** to gray out an enemy table and exclude it from the tracker. **Activate table** brings it back. The note saves this setting for each table.
+
+The tracker combines all player tables and active enemy tables in that note, skips blank initiative, and uses note order and then insertion order for ties. Clear initiative to exclude a participant. **Next turn** advances the round after the last participant. **Previous turn** goes back, and **Reset** returns to the start of round 1. The note stores the round and current turn.
 
 ## Building from source
 

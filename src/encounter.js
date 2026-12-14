@@ -10,12 +10,19 @@ function newId() {
 }
 
 function createEncounter() {
-  return { version: 1, id: newId(), enemies: [] };
+  return { version: 1, id: newId(), enabled: true, enemies: [] };
 }
 
 function createEnemy(stats) {
   const initiative = stats.perception == null ? null : 1 + Math.floor(Math.random() * 20) + stats.perception;
-  return { ...stats, id: newId(), hp: stats.maxHp, initiative, statuses: [], persistentDamage: [], token: '' };
+  return { ...stats, id: newId(), enabled: true, hp: stats.maxHp, initiative, statuses: [], persistentDamage: [], token: '' };
+}
+
+function validParticipant(enemy) {
+  return typeof enemy?.id === 'string' && enemy.id.length > 0
+    && typeof enemy.name === 'string' && enemy.name.trim().length > 0
+    && (enemy.initiative === null || Number.isSafeInteger(enemy.initiative))
+    && validEffects(enemy);
 }
 
 function validEnemy(enemy) {
@@ -23,13 +30,15 @@ function validEnemy(enemy) {
   let url;
   try { url = new URL(enemy.url); } catch { return false; }
   return url.protocol === 'https:' && url.hostname === '2e.aonprd.com'
-    && typeof enemy.id === 'string' && enemy.id.length > 0
-    && typeof enemy.name === 'string' && enemy.name.trim().length > 0
+    && validParticipant(enemy)
+    && (enemy.enabled === undefined || typeof enemy.enabled === 'boolean')
     && Number.isSafeInteger(enemy.ac) && Number.isSafeInteger(enemy.maxHp) && enemy.maxHp >= 0
     && Number.isSafeInteger(enemy.hp) && enemy.hp >= 0 && enemy.hp <= enemy.maxHp
-    && (enemy.initiative === null || Number.isSafeInteger(enemy.initiative))
-    && (enemy.perception === null || Number.isSafeInteger(enemy.perception))
-    && (typeof enemy.statuses === 'string' || (Array.isArray(enemy.statuses)
+    && (enemy.perception === null || Number.isSafeInteger(enemy.perception));
+}
+
+function validEffects(enemy) {
+  return (typeof enemy.statuses === 'string' || (Array.isArray(enemy.statuses)
       && enemy.statuses.every((entry) => typeof entry?.name === 'string'
         && entry.name.trim() && typeof entry.value === 'string')))
     && (enemy.token === undefined || typeof enemy.token === 'string')
@@ -41,11 +50,28 @@ function validEnemy(enemy) {
 function readEncounter(source) {
   let data;
   try { data = JSON.parse(source); } catch { throw new Error(t('invalidEncounterJson')); }
-  if (data?.version !== 1 || typeof data.id !== 'string' || !data.id || !Array.isArray(data.enemies)
-      || !data.enemies.every(validEnemy) || new Set(data.enemies.map((e) => e.id)).size !== data.enemies.length) {
+  if (data?.version !== 1 || typeof data.id !== 'string' || !data.id) {
     throw new Error(t('invalidEncounterData'));
   }
-  for (const enemy of data.enemies) {
+  if (data.kind === 'tracker') {
+    if (!Number.isSafeInteger(data.round) || data.round < 1 ||
+        !(data.active === null || typeof data.active === 'string')) throw new Error(t('invalidEncounterData'));
+    return data;
+  }
+  const players = data.kind === 'players';
+  if (!players && data.enabled !== undefined && typeof data.enabled !== 'boolean') {
+    throw new Error(t('invalidEncounterData'));
+  }
+  const rows = players ? data.players : data.enemies;
+  const validRow = players
+    ? row => validParticipant(row) && typeof row.player === 'string' && Array.isArray(row.persistentDamage)
+      && (row.perception == null || Number.isSafeInteger(row.perception))
+    : validEnemy;
+  if (!Array.isArray(rows) || !rows.every(validRow) || new Set(rows.map(row => row.id)).size !== rows.length) {
+    throw new Error(t('invalidEncounterData'));
+  }
+  if (players) return data;
+  for (const enemy of rows) {
     enemy.token ??= '';
     enemy.persistentDamage ??= [];
     if (typeof enemy.statuses === 'string') {
@@ -69,9 +95,9 @@ function readEncounter(source) {
 
 // Walk Markdown fences, including other languages, so an example nested inside a
 // longer fence never becomes a writable encounter. Offsets refer to note text.
-function locateEncounter(text, id) {
+function* blocks(text) {
   let open = null;
-  let match = null;
+
   const lines = /[^\n]*\n|[^\n]+$/g;
   for (const line of text.matchAll(lines)) {
     const raw = line[0];
@@ -87,13 +113,21 @@ function locateEncounter(text, id) {
         const source = text.slice(open.from, line.index);
         let candidate;
         try { candidate = JSON.parse(source); } catch { /* An unrelated block can be unfinished. */ }
-        if (candidate?.id === id) {
-          if (match) throw new Error(t('duplicateEncounterId'));
-          match = { ...open, to: line.index, data: readEncounter(source) };
+        if (candidate?.id) {
+          yield { ...open, to: line.index, id: candidate.id, source };
         }
       }
       open = null;
     }
+  }
+}
+
+function locateEncounter(text, id) {
+  let match;
+  for (const block of blocks(text)) {
+    if (block.id !== id) continue;
+    if (match) throw new Error(t('duplicateEncounterId'));
+    match = { ...block, data: readEncounter(block.source) };
   }
   if (!match) throw new Error(t('encounterMissing'));
   return match;
@@ -103,4 +137,4 @@ function serialize(data, indent = '', eol = '\n') {
   return JSON.stringify(data, null, 2).split('\n').map((line) => indent + line).join(eol) + eol;
 }
 
-module.exports = { LANGUAGE, createEncounter, createEnemy, readEncounter, locateEncounter, serialize };
+module.exports = { blocks, newId, LANGUAGE, createEncounter, createEnemy, readEncounter, locateEncounter, serialize };
