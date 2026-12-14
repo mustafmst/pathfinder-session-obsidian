@@ -1,3 +1,13 @@
+.pf2-encounter .pf2-toggle {
+  margin-inline-start: 0.5em;
+}
+
+.pf2-encounter:not(.pf2-inactive) .pf2-inactive-enemy > td:not(:last-child),
+.pf2-encounter.pf2-inactive > :not(.pf2-toggle) {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
 .pf2-encounter {
   margin-block: 0.75em;
 }
@@ -25,6 +35,7 @@
 }
 
 .pf2-encounter .pf2-hp,
+.pf2-encounter .pf2-perception,
 .pf2-encounter .pf2-initiative {
   width: 5.3em;
 }
@@ -125,4 +136,23 @@
   white-space: normal;
   padding: 0.55em;
   margin-bottom: 3px;
+}
+
+.pf2-tracker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  padding-block: 0.6em;
+}
+
+.pf2-tracker strong {
+  margin-inline-end: auto;
+  overflow-wrap: anywhere;
+}
+
+.pf2-encounter .pf2-name,
+.pf2-encounter .pf2-player {
+  width: 10em;
+  margin-inline-end: 0.3em;
 }

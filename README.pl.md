@@ -4,6 +4,10 @@
 
 Prowadź potyczki Pathfinder 2e bezpośrednio w notatkach Obsidiana. Wyszukaj przeciwnika, zaimportuj jego statystyki z Archives of Nethys i śledź kolejność tur, HP oraz efekty na poszczególnych pionkach.
 
+## Nowości w wersji 0.3.0
+
+Tabela graczy i wspólny tracker tur pozwalają śledzić kolejność postaci i numer rundy w jednej notatce. Możesz zapisać modyfikator Percepcji gracza oraz wyłączyć z kolejki pojedynczego przeciwnika lub całą tabelę, zachowując wyniki inicjatywy.
+
 ## Instalacja i aktualizacja
 
 1. Pobierz `pathfinder-session.zip` z [wydań na GitHubie](https://github.com/mustafmst/pathfinder-session-obsidian/releases) i rozpakuj archiwum. Jeśli budujesz ze źródeł, użyj folderu `dist/pathfinder-session/`.
@@ -33,7 +37,7 @@ Tabela sortuje przeciwników malejąco według inicjatywy. Kliknięcie nazwy otw
 | HP | Wpisz bieżące HP lub użyj **±**. Zmiana `-12` zadaje 12 obrażeń, a `+5` leczy 5 HP. Wynik mieści się między zerem a maksymalnym HP. |
 | Status | Wybierz status z listy albo dodaj własny. Możesz ustawić wartości, np. `Frightened 2`, i dodać kilka efektów przed kliknięciem **Zapisz**. |
 | Obrażenia trwałe | Dodaj osobne wpisy z typem i wartością, np. `fire` i `1d6` oraz `bleed` i `3`. Zatwierdź listę przyciskiem **Zapisz**. |
-| Przyciski kontrolne | **Kopiuj** tworzy przeciwnika z pełnym HP, nowym rzutem inicjatywy, pustym tokenem i bez efektów. **Usuń** wymaga potwierdzenia. |
+| Przyciski kontrolne | **Dezaktywuj** pomija przeciwnika w kolejce tur. **Aktywuj** przywraca go z zachowaną inicjatywą. **Kopiuj** tworzy przeciwnika z pełnym HP, nowym rzutem inicjatywy, pustym tokenem i bez efektów. **Usuń** wymaga potwierdzenia. |
 
 Efekty rozliczasz ręcznie. Przykładowo po rzucie za `1d6 fire` odejmij wynik przyciskiem **±**.
 
@@ -48,6 +52,14 @@ Wyszukiwanie korzysta z lokalnego indeksu. Możesz prowadzić zapisaną potyczk�
 Wyszukiwanie działa lokalnie. Podczas importu wtyczka wysyła do `2e.aonprd.com` żądanie HTTPS z identyfikatorem karty i wybranymi opcjami, np. wariantem Elite. Kliknięcie nazwy przeciwnika otwiera jego kartę w przeglądarce. Wtyczka nie wysyła treści notatek, stanu potyczki ani wpisywanych nazw. Nie wymaga konta i nie zbiera telemetrii.
 
 Tylko uruchamiane ręcznie polecenie deweloperskie `make update-index` pobiera indeks z `elasticsearch.aonprd.com`.
+
+## Gracze i kolejność tur
+
+Wybierz **Wstaw tabelę graczy**, a następnie **Dodaj gracza**. Imiona postaci i gracza, inicjatywę oraz modyfikator Percepcji edytujesz w tabeli. Statusy i obrażenia trwałe obsługujesz tak samo jak u przeciwników. Kliknij **Usuń** na końcu wiersza, aby usunąć wiersz.
+
+Wybierz **Wstaw tracker tur** raz w każdej notatce. Kliknij **Dezaktywuj tabelę** obok **Dodaj przeciwnika**, aby wyszarzyć tabelę i wyłączyć ją z kolejki. Przycisk **Aktywuj tabelę** przywraca ją do kolejki. Wybór zapisuje się w notatce osobno dla każdej tabeli.
+
+Tracker łączy wszystkie tabele graczy i aktywne tabele przeciwników z tej notatki. Pomija puste inicjatywy, a remisy rozstrzyga według kolejności tabel i dodawania postaci. Wyczyść inicjatywę, aby wyłączyć postać z kolejki. **Następna tura** po ostatniej postaci rozpoczyna nową rundę. **Poprzednia tura** cofa kolejkę, a **Od początku** wraca do pierwszej tury rundy 1. Numer rundy i bieżąca tura zapisują się w notatce.
 
 ## Budowanie ze źródeł
 
