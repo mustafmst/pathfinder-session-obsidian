@@ -4,9 +4,9 @@
 
 Prowadź potyczki Pathfinder 2e bezpośrednio w notatkach Obsidiana. Wyszukaj przeciwnika, zaimportuj jego statystyki z Archives of Nethys i śledź kolejność tur, HP oraz efekty na poszczególnych pionkach.
 
-## Nowości w wersji 0.3.0
+## Nowości w wersji 0.3.1
 
-Tabela graczy i wspólny tracker tur pozwalają śledzić kolejność postaci i numer rundy w jednej notatce. Możesz zapisać modyfikator Percepcji gracza oraz wyłączyć z kolejki pojedynczego przeciwnika lub całą tabelę, zachowując wyniki inicjatywy.
+Przyciski trackera tur znajdują się teraz tuż pod numerem rundy i nazwą aktualnej postaci. W wąskich panelach przyciski zawijają się do kolejnego wiersza.
 
 ## Instalacja i aktualizacja
 

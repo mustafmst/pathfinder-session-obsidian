@@ -4,9 +4,9 @@
 
 Run Pathfinder 2e encounters directly in your Obsidian session notes. Search for a creature, import its stats from Archives of Nethys, and track initiative, HP, and effects for each token.
 
-## What’s new in 0.3.0
+## What’s new in 0.3.1
 
-Track players alongside enemies with a shared round counter and turn order in each note. Record each player’s Perception modifier and pause individual enemies or entire encounters without clearing initiative.
+Turn controls now sit directly below the round number and active character’s name. In narrow panes, the buttons wrap onto another line.
 
 ## Installation and updates
 

@@ -147,7 +147,7 @@
 }
 
 .pf2-tracker strong {
-  margin-inline-end: auto;
+  flex-basis: 100%;
   overflow-wrap: anywhere;
 }
 
