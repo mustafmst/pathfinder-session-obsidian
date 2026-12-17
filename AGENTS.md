@@ -27,7 +27,7 @@ Do pracy z repozytorium lokalnym i zdalnym używaj Git CLI (`git`). Nie korzysta
 
 **Uruchom `make release` dopiero po potwierdzeniu, że commit wydania jest na szczycie `origin/main`.** Ten cel Makefile wypycha tylko tag i sam nie sprawdza gałęzi zdalnej.
 
-1. Dokończ wszystkie zmiany z bieżącego zakresu prac. Ustaw tę samą wersję `X.Y.Z` bez prefiksu `v` w `manifest.json` i `package.json`. Zaktualizuj opis wydania w obu README.
+1. Dokończ wszystkie zmiany z bieżącego zakresu prac. Ustaw tę samą wersję `X.Y.Z` bez prefiksu `v` w `manifest.json` i `package.json`. Odśwież `package-lock.json` przez `npm install --package-lock-only`. Zaktualizuj opis wydania w obu README.
 2. Uruchom `make check`, popraw błędy i przejrzyj diff, w tym nowe pliki. Skomituj całość prac do wydania. Jeśli prace powstały na innej gałęzi, włącz je do `main` i przełącz się na `main`.
 3. Sprawdź końcowy stan przez `make check` i `git status --short`. Wydawaj z czystego drzewa roboczego. Wypchnij commity i sprawdź aktualny stan zdalnej gałęzi w podanej kolejności.
 
@@ -40,4 +40,4 @@ Do pracy z repozytorium lokalnym i zdalnym używaj Git CLI (`git`). Nie korzysta
    ```
 
 4. Jeśli push lub weryfikacja się nie powiedzie, wstrzymaj wydanie, uzgodnij zmiany z `origin/main` i powtórz kontrolę. Nie wymuszaj pusha ani nie przenoś istniejącego tagu.
-5. `make release` ponownie wykonuje testy, taguje HEAD i wypycha tag. Sprawdź wynik workflow `.github/workflows/release.yml` oraz publikację na GitHubie. Wydanie powinno zawierać `main.js`, `manifest.json`, `styles.css` i `pathfinder-session.zip`. Podaj użytkownikowi link do wydania lub zgłoś, którego etapu nie udało się potwierdzić.
+5. `make release` ponownie wykonuje testy, taguje HEAD i wypycha tag. Sprawdź wynik workflow `.github/workflows/release.yml` oraz publikację na GitHubie. Wydanie powinno zawierać wyłącznie `main.js`, `manifest.json` i `styles.css`. Sprawdź atestacje tych plików przez `gh attestation verify`. Podaj użytkownikowi link do wydania lub zgłoś, którego etapu nie udało się potwierdzić.

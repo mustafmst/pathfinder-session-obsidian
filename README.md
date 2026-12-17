@@ -4,14 +4,14 @@
 
 Run Pathfinder 2e encounters directly in your Obsidian session notes. Search for a creature, import its stats from Archives of Nethys, and track initiative, HP, and effects for each token.
 
-## What’s new in 0.3.1
+## What’s new in 0.3.2
 
-Turn controls now sit directly below the round number and active character’s name. In narrow panes, the buttons wrap onto another line.
+The release includes the three plugin files with build provenance attestations. We also added `package-lock.json` to enable build verification.
 
 ## Installation and updates
 
-1. Download `pathfinder-session.zip` from [GitHub Releases](https://github.com/mustafmst/pathfinder-session-obsidian/releases) and extract it. If you build from source, use the `dist/pathfinder-session/` folder.
-2. Copy the `pathfinder-session` folder into your vault’s `.obsidian/plugins/` directory. The files `main.js`, `manifest.json`, and `styles.css` should sit directly inside `.obsidian/plugins/pathfinder-session/`. On macOS, press **⌘⇧.** in Finder to show hidden folders.
+1. Download `main.js`, `manifest.json`, and `styles.css` from [GitHub Releases](https://github.com/mustafmst/pathfinder-session-obsidian/releases). If you build from source, use the `dist/pathfinder-session/` folder.
+2. Create `.obsidian/plugins/pathfinder-session/` in your vault and copy the three files into it. On macOS, press **⌘⇧.** in Finder to show hidden folders.
 3. In Obsidian 1.5.0 or later, allow community plugins and enable **Pathfinder Session**. Restart Obsidian if the plugin does not appear.
 
 To update, disable the plugin, replace those three files, and enable it again.
@@ -76,13 +76,13 @@ Use Node.js 18 or later and Make. Packaging also requires `zip`.
 
 ## Publishing a GitHub release
 
-Set the same version in `manifest.json` and `package.json` using the `X.Y.Z` format without a `v` prefix. Commit the changes and push the release commit to GitHub. Then run the following command to tag that commit and push the tag.
+Set the same version in `manifest.json` and `package.json` using the `X.Y.Z` format without a `v` prefix. Refresh `package-lock.json` with `npm install --package-lock-only`. Commit the changes and push the release commit to GitHub. Then run the following command to tag that commit and push the tag.
 
 ```sh
 make release
 ```
 
-GitHub Actions verifies the tag against the manifest, runs `make package`, and publishes a release with `main.js`, `manifest.json`, `styles.css`, and the ZIP archive for manual installation.
+GitHub Actions verifies the tag, runs `npm ci` and `make check`, generates build provenance attestations, and publishes only `main.js`, `manifest.json`, and `styles.css`.
 
 ## License and credits
 

@@ -1,7 +1,7 @@
 {
   "id": "pathfinder-session",
   "name": "Pathfinder Session",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "minAppVersion": "1.5.0",
   "description": "Track Pathfinder 2e encounters in your notes, manage initiative, HP and conditions, and import creatures from Archives of Nethys.",
   "author": "Pathfinder Session contributors",

@@ -4,14 +4,14 @@
 
 Prowadź potyczki Pathfinder 2e bezpośrednio w notatkach Obsidiana. Wyszukaj przeciwnika, zaimportuj jego statystyki z Archives of Nethys i śledź kolejność tur, HP oraz efekty na poszczególnych pionkach.
 
-## Nowości w wersji 0.3.1
+## Nowości w wersji 0.3.2
 
-Przyciski trackera tur znajdują się teraz tuż pod numerem rundy i nazwą aktualnej postaci. W wąskich panelach przyciski zawijają się do kolejnego wiersza.
+Wydanie zawiera trzy pliki wtyczki z atestacjami pochodzenia. Dodaliśmy też `package-lock.json`, aby umożliwić weryfikację kompilacji.
 
 ## Instalacja i aktualizacja
 
-1. Pobierz `pathfinder-session.zip` z [wydań na GitHubie](https://github.com/mustafmst/pathfinder-session-obsidian/releases) i rozpakuj archiwum. Jeśli budujesz ze źródeł, użyj folderu `dist/pathfinder-session/`.
-2. Skopiuj folder `pathfinder-session` do `.obsidian/plugins/` w swoim vaultcie. Pliki `main.js`, `manifest.json` i `styles.css` powinny leżeć bezpośrednio w `.obsidian/plugins/pathfinder-session/`. Na macOS ukryte foldery pokażesz w Finderze skrótem **⌘⇧.**.
+1. Pobierz `main.js`, `manifest.json` i `styles.css` z [wydań na GitHubie](https://github.com/mustafmst/pathfinder-session-obsidian/releases). Jeśli budujesz ze źródeł, użyj folderu `dist/pathfinder-session/`.
+2. Utwórz w swoim vaultcie folder `.obsidian/plugins/pathfinder-session/` i skopiuj do niego te trzy pliki. Na macOS ukryte foldery pokażesz w Finderze skrótem **⌘⇧.**.
 3. W Obsidianie 1.5.0 lub nowszym zezwól na wtyczki społeczności i włącz **Pathfinder Session**. Jeśli wtyczki nie widać, uruchom Obsidiana ponownie.
 
 Przy aktualizacji wyłącz wtyczkę, zastąp te trzy pliki i włącz ją ponownie.
@@ -76,13 +76,13 @@ Do budowania wystarczy Node.js 18 lub nowszy i Make. Tworzenie paczki wymaga tak
 
 ## Wydanie na GitHubie
 
-Ustaw tę samą wersję w `manifest.json` i `package.json`. Zacommituj zmiany wraz z workflow i wypchnij commit na GitHub. Następnie oznacz ten commit tagiem w formacie `X.Y.Z` bez prefiksu `v`.
+Ustaw tę samą wersję w `manifest.json` i `package.json`. Odśwież `package-lock.json` poleceniem `npm install --package-lock-only`. Zacommituj zmiany wraz z workflow i wypchnij commit na GitHub. Następnie oznacz ten commit tagiem w formacie `X.Y.Z` bez prefiksu `v`.
 
 ```sh
 make release
 ```
 
-GitHub Actions sprawdza zgodność wersji z tagiem, wykonuje `make package` i publikuje wydanie z plikami `main.js`, `manifest.json`, `styles.css` oraz archiwum ZIP do ręcznej instalacji.
+GitHub Actions sprawdza tag, wykonuje `npm ci` i `make check`, a następnie tworzy atestacje pochodzenia i publikuje tylko `main.js`, `manifest.json` i `styles.css`.
 
 ## Licencja i źródła
 

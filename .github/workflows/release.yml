@@ -7,6 +7,9 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
+  artifact-metadata: write
 
 jobs:
   release:
@@ -25,8 +28,16 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match manifest.json version $version"
             exit 1
           fi
-      - name: Build and package plugin
-        run: make package
+      - run: npm ci
+      - name: Build and test plugin
+        run: make check
+      - name: Attest release assets
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            dist/pathfinder-session/main.js
+            dist/pathfinder-session/manifest.json
+            dist/pathfinder-session/styles.css
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -35,5 +46,4 @@ jobs:
             --title "Pathfinder Session $GITHUB_REF_NAME" \
             dist/pathfinder-session/main.js \
             dist/pathfinder-session/manifest.json \
-            dist/pathfinder-session/styles.css \
-            dist/pathfinder-session.zip
+            dist/pathfinder-session/styles.css

@@ -10,14 +10,14 @@ build:
 check: build
 	node --check $(OUTPUT)/main.js
 	node --test tests/plugin.test.cjs
-	node -e 'const m = require("./manifest.json"); if (m.id !== "$(PLUGIN)" || m.version !== require("./package.json").version) throw Error("Sprawdź ID wtyczki i zgodność wersji manifest.json oraz package.json")'
+	node -e 'const m = require("./manifest.json"); const lock = require("./package-lock.json"); if (m.version !== lock.version || m.version !== lock.packages[""].version || m.id !== "$(PLUGIN)" || m.version !== require("./package.json").version) throw Error("Sprawdź ID wtyczki i zgodność wersji manifest.json oraz package.json")'
 
 package: check
 	rm -f dist/$(PLUGIN).zip
 	cd dist && zip -q $(PLUGIN).zip $(addprefix $(PLUGIN)/,$(FILES))
 
 release: check
-	@git diff --quiet HEAD -- manifest.json package.json || { echo "Zacommituj zmiany wersji przed wydaniem."; exit 1; }
+	@git diff --quiet HEAD -- manifest.json package.json package-lock.json || { echo "Zacommituj zmiany wersji przed wydaniem."; exit 1; }
 	@set -e; \
 	version=$$(node -p "require('./manifest.json').version"); \
 	echo "$$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$$' || { echo "Oczekiwano wersji X.Y.Z"; exit 1; }; \
