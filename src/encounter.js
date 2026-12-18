@@ -54,7 +54,8 @@ function readEncounter(source) {
     throw new Error(t('invalidEncounterData'));
   }
   if (data.kind === 'tracker') {
-    if (!Number.isSafeInteger(data.round) || data.round < 1 ||
+    if ((data.combat !== undefined && typeof data.combat !== 'boolean') ||
+        !Number.isSafeInteger(data.round) || data.round < 1 ||
         !(data.active === null || typeof data.active === 'string')) throw new Error(t('invalidEncounterData'));
     return data;
   }

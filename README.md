@@ -4,9 +4,28 @@
 
 Run Pathfinder 2e encounters directly in your Obsidian session notes. Search for a creature, import its stats from Archives of Nethys, and track initiative, HP, and effects for each token.
 
-## What’s new in 0.3.2
+**Importing a new creature requires internet access.** See [Privacy and network use](#privacy-and-network-use).
 
-The release includes the three plugin files with build provenance attestations. We also added `package-lock.json` to enable build verification.
+## What’s new in 0.4.0
+
+The right sidebar scratchpad records events as a Markdown list. The tracker now lets you mark combat as active. The tracker shows conditions and persistent damage next to the current combatant’s name. Empty fields stay hidden.
+
+## Session journal
+
+1. Open a session note and run **Pathfinder Session: Start session**. The plugin remembers the file across restarts. You can browse other notes or start a session in a different file to change the destination.
+2. Select a type, write the description and click **Add event** or press **Cmd/Ctrl+Enter**. Enter adds a line break. You can type links like `[[Karim]]`. The type resets to **Event** after saving.
+3. **Open scratchpad** brings the panel back and focuses the text area. You can assign a hotkey to this command. **End session** unpins the file.
+
+Entries go at the end of the `## Notes` or `## Notatki` section. The plugin creates a missing section and pauses saving if multiple headings match. The panel reads the last five entries directly from the file. Timestamps use local time at submission.
+
+After entering initiative, click **Start combat** in the tracker to begin at the first turn of round 1. Every entry includes the current turn until you click **End combat**. Existing trackers default to combat logging off. Unpinning the session preserves the tracker state.
+
+```markdown
+## Notes
+
+- `18:47` **Decision** — The party trusted [[Karim]].
+- `19:30` **Combat** ⚔️ `R3 · Valeros` — Destroyed the bridge support.
+```
 
 ## Installation and updates
 
@@ -49,7 +68,11 @@ Search uses a bundled local index. You can run saved encounters and copy enemies
 
 ## Privacy and network use
 
-Search runs locally. Importing a creature sends an HTTPS request to `2e.aonprd.com` with the stat block ID and selected options such as Elite. Clicking a creature’s name opens its page in your browser. The plugin never sends note contents, encounter state or typed search terms. It requires no account and collects no telemetry.
+**The plugin makes one HTTPS GET request per confirmed creature import.** When you select a result or paste a valid link and click **Add**, the plugin downloads the stat block from Archives of Nethys. The bundled search index lacks the AC, HP and Perception values needed to populate the encounter table.
+
+The request goes to `https://2e.aonprd.com/Monsters.aspx` or `https://2e.aonprd.com/NPCs.aspx`. The plugin includes the numeric `ID` and, when present, valid `Elite`, `Weak`, `PWL` and `NoRedirect` options. It strips other query parameters before sending the request. See [the import code](src/aon.js).
+
+Search, the scratchpad, the turn tracker and saved encounters work offline. The plugin makes no background requests, sends no search terms, note contents or session data, and collects no telemetry. Clicking a creature’s name opens its source page separately in your browser.
 
 Only the manual development command `make update-index` downloads the index from `elasticsearch.aonprd.com`.
 

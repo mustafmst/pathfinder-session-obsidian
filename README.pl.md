@@ -4,9 +4,28 @@
 
 Prowadź potyczki Pathfinder 2e bezpośrednio w notatkach Obsidiana. Wyszukaj przeciwnika, zaimportuj jego statystyki z Archives of Nethys i śledź kolejność tur, HP oraz efekty na poszczególnych pionkach.
 
-## Nowości w wersji 0.3.2
+**Import nowej karty wymaga internetu.** Zobacz [Prywatność i połączenia sieciowe](#prywatność-i-połączenia-sieciowe).
 
-Wydanie zawiera trzy pliki wtyczki z atestacjami pochodzenia. Dodaliśmy też `package-lock.json`, aby umożliwić weryfikację kompilacji.
+## Nowości w wersji 0.4.0
+
+Scratchpad w prawym panelu zapisuje wydarzenia jako listę Markdown. Tracker pozwala oznaczyć, kiedy trwa walka. Tracker pokazuje przy imieniu aktywnej postaci jej statusy i obrażenia trwałe. Pomija puste pola.
+
+## Dziennik sesji
+
+1. W notatce sesji wybierz z palety **Pathfinder Session: Rozpocznij sesję**. Wtyczka zapamięta plik także po ponownym uruchomieniu. Możesz przeglądać inne dokumenty. Ponowne rozpoczęcie sesji w innym pliku zmieni miejsce zapisu.
+2. Wybierz typ, wpisz treść i kliknij **Dodaj wydarzenie** lub naciśnij **Cmd/Ctrl+Enter**. Enter wstawia nowy wiersz. Możesz wpisywać linki `[[Karim]]`. Po zapisie typ wraca do **Wydarzenie**.
+3. Polecenie **Otwórz scratchpad** przywraca panel i ustawia kursor w polu treści. Możesz przypisać mu skrót. **Zakończ sesję** odpina plik.
+
+Wpisy trafiają na koniec sekcji `## Notatki` lub `## Notes`. Jeśli brakuje sekcji, wtyczka ją utworzy. Przy kilku takich nagłówkach zapis zostanie wstrzymany. Panel odczytuje pięć ostatnich wpisów bezpośrednio z pliku. Godzina pochodzi z lokalnego zegara w chwili dodania.
+
+W trackerze wybierz **Rozpocznij walkę** po wpisaniu inicjatywy. Kolejka zacznie się od pierwszej tury rundy 1. Do czasu kliknięcia **Zakończ walkę** każdy wpis otrzyma kontekst bieżącej tury. Starsze trackery domyślnie mają wyłączone oznaczanie walki. Odpięcie sesji zachowuje stan trackera.
+
+```markdown
+## Notatki
+
+- `18:47` **Decyzja** — Drużyna zaufała [[Karim]].
+- `19:30` **Walka** ⚔️ `R3 · Valeros` — Zniszczył podporę mostu.
+```
 
 ## Instalacja i aktualizacja
 
@@ -49,7 +68,11 @@ Wyszukiwanie korzysta z lokalnego indeksu. Możesz prowadzić zapisaną potyczk�
 
 ## Prywatność i połączenia sieciowe
 
-Wyszukiwanie działa lokalnie. Podczas importu wtyczka wysyła do `2e.aonprd.com` żądanie HTTPS z identyfikatorem karty i wybranymi opcjami, np. wariantem Elite. Kliknięcie nazwy przeciwnika otwiera jego kartę w przeglądarce. Wtyczka nie wysyła treści notatek, stanu potyczki ani wpisywanych nazw. Nie wymaga konta i nie zbiera telemetrii.
+**Przy każdym zatwierdzonym imporcie stworzenia wtyczka wysyła jedno żądanie HTTPS GET.** Gdy wybierzesz wynik lub wkleisz prawidłowy link i klikniesz **Dodaj**, wtyczka pobierze kartę z Archives of Nethys. Lokalny indeks wyszukiwania nie zawiera AC, HP ani modyfikatora Percepcji potrzebnych do uzupełnienia tabeli.
+
+Żądanie trafia pod adres `https://2e.aonprd.com/Monsters.aspx` lub `https://2e.aonprd.com/NPCs.aspx`. Wtyczka przesyła liczbowy identyfikator `ID` i poprawne wartości opcji `Elite`, `Weak`, `PWL` oraz `NoRedirect`, jeśli występują w linku. Pozostałe parametry usuwa przed wysłaniem żądania. Zobacz [kod importu](src/aon.js).
+
+Wyszukiwanie, scratchpad, tracker tur i zapisane potyczki działają offline. Wtyczka nie wysyła żądań w tle, wyszukiwanych fraz, treści notatek ani danych sesji. Nie zbiera też telemetrii. Kliknięcie nazwy stworzenia otwiera jego kartę osobno w przeglądarce.
 
 Tylko uruchamiane ręcznie polecenie deweloperskie `make update-index` pobiera indeks z `elasticsearch.aonprd.com`.
 

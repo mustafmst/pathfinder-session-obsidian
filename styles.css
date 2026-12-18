@@ -156,3 +156,40 @@
   width: 10em;
   margin-inline-end: 0.3em;
 }
+
+.pf2-pad, .pf2-pad label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-4-2);
+  overflow-wrap: anywhere;
+}
+
+.pf2-pad label, .pf2-pad .pf2-context, .pf2-event small {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.pf2-pad textarea, .pf2-pad select {
+  width: 100%;
+  color: var(--text-normal);
+}
+
+.pf2-pad textarea {
+  resize: vertical;
+  min-height: 6em;
+}
+
+.pf2-pad .pf2-context:empty {
+  display: none;
+}
+
+.pf2-pad button {
+  margin-bottom: var(--size-4-3);
+}
+
+.pf2-event {
+  border-top: 1px solid var(--background-modifier-border);
+  padding-block: var(--size-4-2);
+  white-space: pre-wrap;
+  font-size: var(--font-ui-medium);
+}

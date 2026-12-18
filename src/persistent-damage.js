@@ -58,4 +58,8 @@ class PersistentDamageModal extends Modal {
   }
 }
 
-module.exports = { PersistentDamageModal };
+function formatPersistentDamage(entries) {
+  return entries.map(({ type, value }) => value + ' ' + type).join(', ');
+}
+
+module.exports = { PersistentDamageModal, formatPersistentDamage };

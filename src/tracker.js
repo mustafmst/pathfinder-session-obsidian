@@ -1,6 +1,8 @@
 const { MarkdownRenderChild, Notice } = require('obsidian');
 const { blocks, readEncounter, locateEncounter } = require('./encounter');
 const { t } = require('./i18n');
+const { formatStatuses } = require('./statuses');
+const { formatPersistentDamage } = require('./persistent-damage');
 
 function turnOrder(text) {
   const order = [];
@@ -20,11 +22,37 @@ function turnOrder(text) {
       order.push({
         id: JSON.stringify([block.id, row.id]),
         initiative: row.initiative,
+        statuses: row.statuses,
+        persistentDamage: row.persistentDamage,
         label: detail ? name + ' — ' + detail : name,
       });
     }
   }
   return order.sort((a, b) => b.initiative - a.initiative);
+}
+
+function turnTitle(round, current) {
+  if (!current) return t('noInitiative');
+  const parts = [t('roundTurn', { round, name: current.label })];
+  const statuses = formatStatuses(current.statuses);
+  const damage = formatPersistentDamage(current.persistentDamage);
+  if (statuses) parts.push(t('statusColumn') + ': ' + statuses);
+  if (damage) parts.push(t('damageColumn') + ': ' + damage);
+  return parts.join(' · ');
+}
+
+function combatContext(text) {
+  let tracker;
+  for (const block of blocks(text)) {
+    const data = JSON.parse(block.source);
+    if (data.kind !== 'tracker' || !data.combat) continue;
+    if (tracker) throw new Error(t('manyCombats'));
+    tracker = readEncounter(block.source);
+  }
+  if (!tracker) return '';
+  const order = turnOrder(text);
+  const current = order.find(row => row.id === tracker.active) || order[0];
+  return 'R' + tracker.round + (current ? ' · ' + current.label.replace(/[\r\n`]+/g, ' ') : '');
 }
 
 class Tracker extends MarkdownRenderChild {
@@ -48,6 +76,8 @@ class Tracker extends MarkdownRenderChild {
       button.onclick = () => this.move(step);
       return button;
     });
+    this.combatButton = panel.createEl('button');
+    this.combatButton.onclick = () => this.move('combat');
     this.registerEvent(this.plugin.app.vault.on('modify', file => {
       if (file === this.file) this.refresh();
     }));
@@ -69,9 +99,9 @@ class Tracker extends MarkdownRenderChild {
       const order = turnOrder(text);
       const index = Math.max(0, order.findIndex(row => row.id === state.active));
       this.data = state;
-      this.title.setText(order.length
-        ? t('roundTurn', { round: state.round, name: order[index].label })
-        : t('noInitiative'));
+      this.combatButton.setText(t(state.combat ? 'endCombat' : 'startCombat'));
+      this.combatButton.disabled = !state.combat && !order.length;
+      this.title.setText(turnTitle(state.round, order[index]));
       this.buttons[0].disabled = !order.length || (state.round === 1 && index === 0);
       this.buttons[1].disabled = !order.length;
       this.buttons[2].disabled = state.round === 1 && state.active === null;
@@ -85,6 +115,16 @@ class Tracker extends MarkdownRenderChild {
     this.busy = true;
     try {
       await this.plugin.updateEncounter(this.file, this.data.id, this.containerEl, (state, text) => {
+        if (step === 'combat') {
+          if (!state.combat) {
+            if (combatContext(text)) throw new Error(t('manyCombats'));
+            if (!turnOrder(text).length) throw new Error(t('noInitiative'));
+            state.round = 1;
+            state.active = null;
+          }
+          state.combat = !state.combat;
+          return;
+        }
         if (!step) {
           state.round = 1;
           state.active = null;
@@ -104,4 +144,4 @@ class Tracker extends MarkdownRenderChild {
   }
 }
 
-module.exports = { Tracker };
+module.exports = { Tracker, combatContext };

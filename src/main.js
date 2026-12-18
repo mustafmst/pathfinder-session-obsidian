@@ -1,9 +1,10 @@
+const { registerScratchpad } = require('./scratchpad');
 const { t } = require('./i18n');
 const { Plugin, MarkdownRenderChild, MarkdownView, Modal, Notice, TFile } = require('obsidian');
 const { importEnemy } = require('./aon');
 const creatures = require('./creatures');
 const { StatusModal, formatStatuses } = require('./statuses');
-const { PersistentDamageModal } = require('./persistent-damage');
+const { PersistentDamageModal, formatPersistentDamage } = require('./persistent-damage');
 const { Tracker } = require('./tracker');
 const { LANGUAGE, newId, createEncounter, createEnemy, readEncounter, locateEncounter, serialize } = require('./encounter');
 
@@ -433,7 +434,7 @@ class EncounterTable extends MarkdownRenderChild {
       const statusText = formatStatuses(enemy.statuses);
       row.statuses.setText(statusText || t('setConditions'));
       row.statuses.setAttribute('aria-label', t('editConditions') + label + (statusText ? ' — ' + statusText : ''));
-      const damageText = enemy.persistentDamage.map(({ type, value }) => value + ' ' + type).join(', ');
+      const damageText = formatPersistentDamage(enemy.persistentDamage);
       row.damage.setText(damageText || t('setDamage'));
       row.damage.setAttribute('aria-label', t('editDamage') + label + (damageText ? ' — ' + damageText : ''));
       for (const [key, input] of Object.entries(row.inputs)) {
@@ -447,6 +448,7 @@ class EncounterTable extends MarkdownRenderChild {
 module.exports = class PathfinderSession extends Plugin {
   onload() {
     this.tables = new Set();
+    registerScratchpad(this);
     const registerBlock = (id, name, create) => this.addCommand({
       id, name: t(name),
       editorCallback: (editor) => {
@@ -479,16 +481,13 @@ module.exports = class PathfinderSession extends Plugin {
     return views.find((v) => v.containerEl.contains(container)) || views[0];
   }
 
-  async updateEncounter(file, id, container, mutate) {
+  refreshPads() {
+    for (const pad of this.pads) pad.refresh();
+  }
+
+  async editNote(file, container, edit) {
     const { vault } = this.app;
     if (vault.getAbstractFileByPath(file.path) !== file) throw new Error(t('noteDeleted'));
-    const edit = (text) => {
-      const block = locateEncounter(text, id);
-      mutate(block.data, text);
-      const body = serialize(block.data, block.indent, block.eol);
-      readEncounter(body);
-      return { ...block, body };
-    };
     const view = this.sourceView(file, container);
     let changed;
     if (view) {
@@ -501,6 +500,19 @@ module.exports = class PathfinderSession extends Plugin {
         return text.slice(0, changed.from) + changed.body + text.slice(changed.to);
       });
     }
+    return changed;
+  }
+
+  async updateEncounter(file, id, container, mutate) {
+    const edit = (text) => {
+      const block = locateEncounter(text, id);
+      mutate(block.data, text);
+      const body = serialize(block.data, block.indent, block.eol);
+      readEncounter(body);
+      return { ...block, body };
+    };
+    const changed = await this.editNote(file, container, edit);
+    if (file === this.session) this.refreshPads();
     for (const table of this.tables) {
       if (table.file !== file) continue;
       if (table instanceof Tracker) table.refresh();
