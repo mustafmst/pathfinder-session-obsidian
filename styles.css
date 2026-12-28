@@ -193,3 +193,9 @@
   white-space: pre-wrap;
   font-size: var(--font-ui-medium);
 }
+
+.pf2-tracker .pf2-turn-effect {
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.18em;
+}

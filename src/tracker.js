@@ -1,7 +1,7 @@
-const { MarkdownRenderChild, Notice } = require('obsidian');
+const { MarkdownRenderChild, Notice, setTooltip } = require('obsidian');
 const { blocks, readEncounter, locateEncounter } = require('./encounter');
 const { t } = require('./i18n');
-const { formatStatuses } = require('./statuses');
+const { conditionUrl, formatStatuses, editableStatuses } = require('./statuses');
 const { formatPersistentDamage } = require('./persistent-damage');
 
 function turnOrder(text) {
@@ -31,14 +31,30 @@ function turnOrder(text) {
   return order.sort((a, b) => b.initiative - a.initiative);
 }
 
-function turnTitle(round, current) {
-  if (!current) return t('noInitiative');
-  const parts = [t('roundTurn', { round, name: current.label })];
-  const statuses = formatStatuses(current.statuses);
-  const damage = formatPersistentDamage(current.persistentDamage);
-  if (statuses) parts.push(t('statusColumn') + ': ' + statuses);
-  if (damage) parts.push(t('damageColumn') + ': ' + damage);
-  return parts.join(' · ');
+function renderTurn(title, round, current) {
+  title.setText(current ? t('roundTurn', { round, name: current.label }) : t('noInitiative'));
+  if (!current) return;
+
+  function addEffect(column, index, text, name, values) {
+    title.createEl('span', { text: index ? ', ' : ' · ' + t(column) + ': ' });
+    const href = conditionUrl(name);
+    if (!href) return title.createEl('span', { text });
+    const effect = title.createEl('a', {
+      text, cls: 'pf2-turn-effect',
+      attr: { href, target: '_blank', rel: 'noopener noreferrer' },
+    });
+    const key = name === 'Stunned' && values.n && !/^\d+$/.test(values.n)
+      ? 'ruleStunnedDuration' : 'rule' + name;
+    setTooltip(effect, t(key, values), { placement: 'top', delay: 0 });
+  }
+
+  editableStatuses(current.statuses).forEach(({ name, value }, index) => {
+    addEffect('statusColumn', index, formatStatuses([{ name, value }]), name, { n: value || 'N', amount: value });
+  });
+  current.persistentDamage.forEach((entry, index) => {
+    const amount = formatPersistentDamage([entry]);
+    addEffect('damageColumn', index, amount, 'Persistent Damage', { amount });
+  });
 }
 
 function combatContext(text) {
@@ -101,7 +117,7 @@ class Tracker extends MarkdownRenderChild {
       this.data = state;
       this.combatButton.setText(t(state.combat ? 'endCombat' : 'startCombat'));
       this.combatButton.disabled = !state.combat && !order.length;
-      this.title.setText(turnTitle(state.round, order[index]));
+      renderTurn(this.title, state.round, order[index]);
       this.buttons[0].disabled = !order.length || (state.round === 1 && index === 0);
       this.buttons[1].disabled = !order.length;
       this.buttons[2].disabled = state.round === 1 && state.active === null;

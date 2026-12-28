@@ -23,11 +23,17 @@ Do pracy z repozytorium lokalnym i zdalnym używaj Git CLI (`git`). Nie korzysta
 4. Uruchom `make check`. Buduje wtyczkę, sprawdza składnię, ID i zgodność wersji oraz wykonuje testy z symulowanym API Obsidiana.
 5. Przy zmianach UI sprawdź widok czytania i podgląd na żywo w testowym vaultcie, jeśli masz dostęp do Obsidiana. Po `make build` skopiuj `dist/pathfinder-session/` do `.obsidian/plugins/` i przeładuj wtyczkę. Sprawdź stan po ponownym otwarciu notatki.
 
+## Historia zmian
+
+Przy każdej istotnej zmianie uzupełnij po angielsku sekcję `## [Unreleased]` w `CHANGELOG.md` zgodnie z [Keep a Changelog 1.0.0](https://keepachangelog.com/en/1.0.0/). Opisz wpływ zmiany na użytkownika. Używaj tylko potrzebnych nagłówków trzeciego poziomu w kolejności `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
+
+Przed commitem wydania przenieś wpisy do sekcji `## [X.Y.Z] - YYYY-MM-DD` z datą wydania. Zachowaj pustą sekcję `Unreleased` na górze i wersje od najnowszej. Na końcu pliku dodaj link porównujący poprzedni tag z nowym i zaktualizuj link `Unreleased` do porównania nowego tagu z `HEAD`.
+
 ## Wydanie na prośbę użytkownika
 
 **Uruchom `make release` dopiero po potwierdzeniu, że commit wydania jest na szczycie `origin/main`.** Ten cel Makefile wypycha tylko tag i sam nie sprawdza gałęzi zdalnej.
 
-1. Dokończ wszystkie zmiany z bieżącego zakresu prac. Ustaw tę samą wersję `X.Y.Z` bez prefiksu `v` w `manifest.json` i `package.json`. Odśwież `package-lock.json` przez `npm install --package-lock-only`. Zaktualizuj opis wydania w obu README.
+1. Dokończ wszystkie zmiany z bieżącego zakresu prac. Ustaw tę samą wersję `X.Y.Z` bez prefiksu `v` w `manifest.json` i `package.json`. Odśwież `package-lock.json` przez `npm install --package-lock-only`. Zaktualizuj opis wydania w obu README i przygotuj wpis w `CHANGELOG.md` zgodnie z sekcją „Historia zmian”.
 2. Uruchom `make check`, popraw błędy i przejrzyj diff, w tym nowe pliki. Skomituj całość prac do wydania. Jeśli prace powstały na innej gałęzi, włącz je do `main` i przełącz się na `main`.
 3. Sprawdź końcowy stan przez `make check` i `git status --short`. Wydawaj z czystego drzewa roboczego. Wypchnij commity i sprawdź aktualny stan zdalnej gałęzi w podanej kolejności.
 

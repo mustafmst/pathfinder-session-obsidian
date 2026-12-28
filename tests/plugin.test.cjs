@@ -101,13 +101,13 @@ test('AoN import rejects unrelated hosts and strips unexpected parameters', asyn
 class Element {
   children = [];
   createEl(tag, props) {
-    const el = Object.assign(new Element(), props);
+    const el = Object.assign(new Element(), { tag }, props);
     this.children.push(el);
     return el;
   }
   createDiv(props) { return this.createEl('div', props); }
   empty() { this.children = []; this.text = ''; }
-  setText(text) { this.text = text; }
+  setText(text) { this.empty(); this.text = text; }
   focus() { this.focused = true; }
 }
 
@@ -119,7 +119,11 @@ for (const source of [true, false]) {
       constructor(el) { this.containerEl = el; }
       registerEvent() {}
     }
-    const plugin = loadPlugin({ MarkdownView, MarkdownRenderChild, TFile, getLanguage: () => 'pl' });
+    const tooltips = new WeakMap();
+    const plugin = loadPlugin({
+      MarkdownView, MarkdownRenderChild, TFile, getLanguage: () => 'pl',
+      setTooltip(element, rule) { tooltips.set(element, rule); },
+    });
     const { workspace, vault } = plugin.app;
     const file = Object.assign(new TFile(), { path: 'session.md', extension: 'md' });
     const block = data => '```pf2-encounter\n' + JSON.stringify({ version: 1, ...data }) + '\n```\n';
@@ -178,10 +182,21 @@ for (const source of [true, false]) {
     for (let i = 0; i < 5; i++) await turns.buttons[1].onclick();
     await pad.refresh();
     await turns.refresh();
-    assert.equal(turns.title.text, 'Runda 3 · Ben · Status: Frightened 2, Prone · Obrażenia trwałe: 1d6 fire, 3 bleed');
+    assert.equal(turns.title.text + turns.title.children.map(el => el.text).join(''), 'Runda 3 · Ben · Status: Frightened 2, Prone · Obrażenia trwałe: 1d6 fire, 3 bleed');
+    const links = turns.title.children.filter(el => el.tag === 'a');
+    assert.deepEqual(links.map(el => el.attr.href), [76, 88, 86, 86].map(id =>
+      'https://2e.aonprd.com/Conditions.aspx?ID=' + id));
+    assert.ok(links.every(el => el.attr.target === '_blank'));
+    const tips = links.map(el => tooltips.get(el));
+    assert.equal(tips.length, 4);
+    assert.match(tips[0], /−2.*na końcu swojej tury/);
+    assert.match(tips[1], /Crawl i Stand/);
+    assert.match(tips[2], /1d6 fire.*ST 15/);
+    assert.match(tips[3], /3 bleed.*ST 15/);
     await turns.buttons[0].onclick();
     await turns.refresh();
     assert.equal(turns.title.text, 'Runda 3 · Ada');
+    assert.equal(turns.title.children.length, 0);
     await turns.buttons[1].onclick();
     await pad.refresh();
     assert.equal(pad.context.text, '⚔️ R3 · Ben');
@@ -213,3 +228,19 @@ for (const source of [true, false]) {
     assert.equal(pad.add.disabled, true);
   });
 }
+
+test('every standard condition has a rule in both languages', () => {
+  const module = {};
+  runInNewContext(readFileSync('src/statuses.js', 'utf8'), {
+    module, require: () => ({ Modal: class {} }),
+  });
+  const { conditionUrl } = module.exports;
+  assert.equal(conditionUrl('Custom'), null);
+  assert.equal(conditionUrl('Off-Guard'), 'https://2e.aonprd.com/Conditions.aspx?ID=58');
+  assert.match(conditionUrl('Cursebound'), /Classes.aspx\?ID=61#/);
+  for (const language of Object.values(require('../src/messages'))) {
+    for (const name of [...module.exports.CONDITIONS, 'StunnedDuration', 'Persistent Damage']) {
+      assert.ok(language['rule' + name], name);
+    }
+  }
+});

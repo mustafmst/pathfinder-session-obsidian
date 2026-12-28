@@ -84,6 +84,8 @@ Wybierz **Wstaw tracker tur** raz w każdej notatce. Kliknij **Dezaktywuj tabel�
 
 Tracker łączy wszystkie tabele graczy i aktywne tabele przeciwników z tej notatki. Pomija puste inicjatywy, a remisy rozstrzyga według kolejności tabel i dodawania postaci. Wyczyść inicjatywę, aby wyłączyć postać z kolejki. **Następna tura** po ostatniej postaci rozpoczyna nową rundę. **Poprzednia tura** cofa kolejkę, a **Od początku** wraca do pierwszej tury rundy 1. Numer rundy i bieżąca tura zapisują się w notatce.
 
+Najedź kursorem na podkreślony status lub obrażenia trwałe w trackerze, aby zobaczyć skrót zasad. Kliknij efekt, aby otworzyć jego zasady w Archives of Nethys w przeglądarce. Własne statusy nie mają podpowiedzi ani linków.
+
 ## Budowanie ze źródeł
 
 Do budowania wystarczy Node.js 18 lub nowszy i Make. Tworzenie paczki wymaga także programu `zip`.

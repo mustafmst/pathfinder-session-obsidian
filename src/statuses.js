@@ -2,15 +2,57 @@ const { t } = require('./i18n');
 const { Modal } = require('obsidian');
 
 // Player Core condition index, plus Cursebound from Player Core 2.
-const CONDITIONS = [
-  'Blinded', 'Broken', 'Clumsy', 'Concealed', 'Confused', 'Controlled', 'Cursebound',
-  'Dazzled', 'Deafened', 'Doomed', 'Drained', 'Dying', 'Encumbered', 'Enfeebled',
-  'Fascinated', 'Fatigued', 'Fleeing', 'Friendly', 'Frightened', 'Grabbed', 'Helpful',
-  'Hidden', 'Hostile', 'Immobilized', 'Indifferent', 'Invisible', 'Observed',
-  'Off-Guard', 'Paralyzed', 'Petrified', 'Prone', 'Quickened',
-  'Restrained', 'Sickened', 'Slowed', 'Stunned', 'Stupefied', 'Unconscious',
-  'Undetected', 'Unfriendly', 'Unnoticed', 'Wounded',
-];
+const conditionPaths = new Map([
+  ['Blinded', 'Conditions.aspx?ID=59'],
+  ['Broken', 'Conditions.aspx?ID=60'],
+  ['Clumsy', 'Conditions.aspx?ID=61'],
+  ['Concealed', 'Conditions.aspx?ID=62'],
+  ['Confused', 'Conditions.aspx?ID=63'],
+  ['Controlled', 'Conditions.aspx?ID=64'],
+  ['Cursebound', 'Classes.aspx?ID=61#:~:text=The%20Cursebound%20Condition'],
+  ['Dazzled', 'Conditions.aspx?ID=65'],
+  ['Deafened', 'Conditions.aspx?ID=66'],
+  ['Doomed', 'Conditions.aspx?ID=67'],
+  ['Drained', 'Conditions.aspx?ID=68'],
+  ['Dying', 'Conditions.aspx?ID=69'],
+  ['Encumbered', 'Conditions.aspx?ID=70'],
+  ['Enfeebled', 'Conditions.aspx?ID=71'],
+  ['Fascinated', 'Conditions.aspx?ID=72'],
+  ['Fatigued', 'Conditions.aspx?ID=73'],
+  ['Fleeing', 'Conditions.aspx?ID=74'],
+  ['Friendly', 'Conditions.aspx?ID=75'],
+  ['Frightened', 'Conditions.aspx?ID=76'],
+  ['Grabbed', 'Conditions.aspx?ID=77'],
+  ['Helpful', 'Conditions.aspx?ID=78'],
+  ['Hidden', 'Conditions.aspx?ID=79'],
+  ['Hostile', 'Conditions.aspx?ID=80'],
+  ['Immobilized', 'Conditions.aspx?ID=81'],
+  ['Indifferent', 'Conditions.aspx?ID=82'],
+  ['Invisible', 'Conditions.aspx?ID=83'],
+  ['Observed', 'Conditions.aspx?ID=84'],
+  ['Off-Guard', 'Conditions.aspx?ID=58'],
+  ['Paralyzed', 'Conditions.aspx?ID=85'],
+  ['Petrified', 'Conditions.aspx?ID=87'],
+  ['Prone', 'Conditions.aspx?ID=88'],
+  ['Quickened', 'Conditions.aspx?ID=89'],
+  ['Restrained', 'Conditions.aspx?ID=90'],
+  ['Sickened', 'Conditions.aspx?ID=91'],
+  ['Slowed', 'Conditions.aspx?ID=92'],
+  ['Stunned', 'Conditions.aspx?ID=93'],
+  ['Stupefied', 'Conditions.aspx?ID=94'],
+  ['Unconscious', 'Conditions.aspx?ID=95'],
+  ['Undetected', 'Conditions.aspx?ID=96'],
+  ['Unfriendly', 'Conditions.aspx?ID=97'],
+  ['Unnoticed', 'Conditions.aspx?ID=98'],
+  ['Wounded', 'Conditions.aspx?ID=99'],
+]);
+const CONDITIONS = [...conditionPaths.keys()];
+
+function conditionUrl(name) {
+  const path = name === 'Persistent Damage' ? 'Conditions.aspx?ID=86' : conditionPaths.get(name);
+  return path ? 'https://2e.aonprd.com/' + path : null;
+}
+
 const NUMERIC = new Set([
   'Clumsy', 'Cursebound', 'Doomed', 'Drained', 'Dying', 'Enfeebled',
   'Frightened', 'Sickened', 'Slowed', 'Stupefied', 'Wounded',
@@ -138,4 +180,4 @@ class StatusModal extends Modal {
   }
 }
 
-module.exports = { StatusModal, formatStatuses };
+module.exports = { CONDITIONS, conditionUrl, StatusModal, formatStatuses, editableStatuses };

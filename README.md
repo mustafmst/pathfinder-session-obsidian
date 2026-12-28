@@ -84,6 +84,8 @@ Use **Insert turn tracker** once per note. Use **Deactivate table** beside **Add
 
 The tracker combines all player tables and active enemy tables in that note, skips blank initiative, and uses note order and then insertion order for ties. Clear initiative to exclude a participant. **Next turn** advances the round after the last participant. **Previous turn** goes back, and **Reset** returns to the start of round 1. The note stores the round and current turn.
 
+Hover over an underlined condition or persistent damage entry in the tracker for a short rules reminder. Click the effect to open its rules on Archives of Nethys in your browser. Custom conditions have no tooltip or link.
+
 ## Building from source
 
 Use Node.js 18 or later and Make. Packaging also requires `zip`.
