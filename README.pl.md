@@ -88,7 +88,7 @@ Najedź kursorem na podkreślony status lub obrażenia trwałe w trackerze, aby 
 
 ## Budowanie ze źródeł
 
-Do budowania wystarczy Node.js 18 lub nowszy i Make. Tworzenie paczki wymaga także programu `zip`.
+Do budowania wystarczy Node.js 26 LTS lub nowszy i Make. Tworzenie paczki wymaga także programu `zip`.
 
 | Polecenie | Działanie |
 | --- | --- |

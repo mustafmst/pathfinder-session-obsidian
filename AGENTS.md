@@ -18,7 +18,7 @@ Do pracy z repozytorium lokalnym i zdalnym używaj Git CLI (`git`). Nie korzysta
 ## Praca nad zmianą
 
 1. Sprawdź `git status -sb` i istniejące zmiany. Zachowaj niezwiązane prace użytkownika poza swoimi commitami.
-2. Używaj Node.js 18+ i Make (CI używa Node.js 22). Pisz moduły CommonJS bezpośrednio w `src/`. Skrypt `scripts/build.mjs` łączy pliki JS z tego katalogu w jeden plik. API `obsidian` dostarcza aplikacja. Nie edytuj wyników w `dist/`.
+2. Używaj Node.js 26 LTS lub nowszego i Make (CI używa najnowszej wersji 26.x). Pisz moduły CommonJS bezpośrednio w `src/`. Skrypt `scripts/build.mjs` łączy pliki JS z tego katalogu w jeden plik. API `obsidian` dostarcza aplikacja. Nie edytuj wyników w `dist/`.
 3. Dla zmian zachowania dodaj testy w `tests/plugin.test.cjs` i zaktualizuj `README.md` oraz `README.pl.md`. Przy zmianach zapisu sprawdź też notatkę z kilkoma tabelami i tekstem między nimi.
 4. Uruchom `make check`. Buduje wtyczkę, sprawdza składnię, ID i zgodność wersji oraz wykonuje testy z symulowanym API Obsidiana.
 5. Przy zmianach UI sprawdź widok czytania i podgląd na żywo w testowym vaultcie, jeśli masz dostęp do Obsidiana. Po `make build` skopiuj `dist/pathfinder-session/` do `.obsidian/plugins/` i przeładuj wtyczkę. Sprawdź stan po ponownym otwarciu notatki.

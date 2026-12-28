@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Building from source now requires Node.js 26 or later. The release workflow uses the latest Node.js 26 LTS patch.
+
 ## [0.5.0] - 2026-12-28
 
 ### Added

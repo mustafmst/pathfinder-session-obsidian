@@ -88,7 +88,7 @@ Hover over an underlined condition or persistent damage entry in the tracker for
 
 ## Building from source
 
-Use Node.js 18 or later and Make. Packaging also requires `zip`.
+Use Node.js 26 LTS or later and Make. Packaging also requires `zip`.
 
 | Command | Result |
 | --- | --- |
