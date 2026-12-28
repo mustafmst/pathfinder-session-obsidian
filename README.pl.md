@@ -1,14 +1,10 @@
 # Pathfinder Session
 
-[English](README.md) · **Polski**
+[English](README.md) · **Polski** · [Historia zmian](CHANGELOG.md)
 
 Prowadź potyczki Pathfinder 2e bezpośrednio w notatkach Obsidiana. Wyszukaj przeciwnika, zaimportuj jego statystyki z Archives of Nethys i śledź kolejność tur, HP oraz efekty na poszczególnych pionkach.
 
 **Import nowej karty wymaga internetu.** Zobacz [Prywatność i połączenia sieciowe](#prywatność-i-połączenia-sieciowe).
-
-## Nowości w wersji 0.4.0
-
-Scratchpad w prawym panelu zapisuje wydarzenia jako listę Markdown. Tracker pozwala oznaczyć, kiedy trwa walka. Tracker pokazuje przy imieniu aktywnej postaci jej statusy i obrażenia trwałe. Pomija puste pola.
 
 ## Dziennik sesji
 
@@ -84,7 +80,7 @@ Wybierz **Wstaw tracker tur** raz w każdej notatce. Kliknij **Dezaktywuj tabel�
 
 Tracker łączy wszystkie tabele graczy i aktywne tabele przeciwników z tej notatki. Pomija puste inicjatywy, a remisy rozstrzyga według kolejności tabel i dodawania postaci. Wyczyść inicjatywę, aby wyłączyć postać z kolejki. **Następna tura** po ostatniej postaci rozpoczyna nową rundę. **Poprzednia tura** cofa kolejkę, a **Od początku** wraca do pierwszej tury rundy 1. Numer rundy i bieżąca tura zapisują się w notatce.
 
-Najedź kursorem na podkreślony status lub obrażenia trwałe w trackerze, aby zobaczyć skrót zasad. Kliknij efekt, aby otworzyć jego zasady w Archives of Nethys w przeglądarce. Własne statusy nie mają podpowiedzi ani linków.
+Tracker pokazuje przy imieniu aktywnej postaci jej statusy i obrażenia trwałe. Pomija puste pola. Najedź kursorem na podkreślony status lub obrażenia trwałe w trackerze, aby zobaczyć skrót zasad. Kliknij efekt, aby otworzyć jego zasady w Archives of Nethys w przeglądarce. Własne statusy nie mają podpowiedzi ani linków.
 
 ## Budowanie ze źródeł
 
@@ -93,7 +89,9 @@ Do budowania wystarczy Node.js 26 LTS lub nowszy i Make. Tworzenie paczki wymaga
 | Polecenie | Działanie |
 | --- | --- |
 | `make` lub `make build` | Buduje wtyczkę w `dist/pathfinder-session/`. Możesz też użyć `npm run build`. |
-| `make check` | Buduje wtyczkę, sprawdza składnię, ID i zgodność wersji oraz uruchamia testy z symulowanym API Obsidiana. |
+| `make lint` | Sprawdza `styles.css` regułami Stylelint Obsidiana dla Electrona 25 i nowszych. Przy pierwszym uruchomieniu npm pobiera narzędzia. Ostrzeżenia i błędy blokują wydanie. |
+| `make test` | Buduje wtyczkę, sprawdza składnię, wersję i ID oraz wykonuje testy. |
+| `make check` | Uruchamia `make lint`, buduje wtyczkę, sprawdza składnię, ID i zgodność wersji oraz uruchamia testy z symulowanym API Obsidiana. |
 | `make package` | Wykonuje `make check` i tworzy `dist/pathfinder-session.zip`. |
 | `make release` | Wykonuje `make check`, oznacza HEAD wersją z `manifest.json` i wypycha tag do `origin`. |
 | `make update-index` | Pobiera aktualny indeks AoN do `src/creatures.js`. Uwzględnij zmiany indeksu w commicie. |

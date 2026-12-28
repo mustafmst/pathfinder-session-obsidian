@@ -2,12 +2,6 @@
   margin-inline-start: 0.5em;
 }
 
-.pf2-encounter:not(.pf2-inactive) .pf2-inactive-enemy > td:not(:last-child),
-.pf2-encounter.pf2-inactive > :not(.pf2-toggle) {
-  filter: grayscale(1);
-  opacity: 0.6;
-}
-
 .pf2-encounter {
   margin-block: 0.75em;
 }
@@ -28,6 +22,12 @@
   text-align: start;
   vertical-align: middle;
   padding: 0.4em 0.55em;
+}
+
+.pf2-encounter:not(.pf2-inactive) .pf2-inactive-enemy > td:not(:last-child),
+.pf2-encounter.pf2-inactive > :not(.pf2-toggle) {
+  filter: grayscale(1);
+  opacity: 0.6;
 }
 
 .pf2-encounter .pf2-ac {
@@ -96,10 +96,6 @@
   overflow: auto;
 }
 
-.pf2-status-list input[type="number"] {
-  width: 5em;
-}
-
 .pf2-status-form [role="alert"],
 .pf2-damage-error {
   color: var(--text-error);
@@ -117,6 +113,10 @@
 
 .pf2-import input {
   margin-block: 0.5em;
+}
+
+.pf2-status-list input[type="number"] {
+  width: 5em;
 }
 
 .pf2-import [role="alert"] {
@@ -195,7 +195,8 @@
 }
 
 .pf2-tracker .pf2-turn-effect {
+  --link-decoration: none;
+
   cursor: pointer;
-  text-decoration: underline dotted;
-  text-underline-offset: 0.18em;
+  border-bottom: 1px dotted currentcolor;
 }

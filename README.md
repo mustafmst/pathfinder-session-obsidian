@@ -1,14 +1,10 @@
 # Pathfinder Session
 
-**English** · [Polski](README.pl.md)
+**English** · [Polski](README.pl.md) · [Changelog](CHANGELOG.md)
 
 Run Pathfinder 2e encounters directly in your Obsidian session notes. Search for a creature, import its stats from Archives of Nethys, and track initiative, HP, and effects for each token.
 
 **Importing a new creature requires internet access.** See [Privacy and network use](#privacy-and-network-use).
-
-## What’s new in 0.4.0
-
-The right sidebar scratchpad records events as a Markdown list. The tracker now lets you mark combat as active. The tracker shows conditions and persistent damage next to the current combatant’s name. Empty fields stay hidden.
 
 ## Session journal
 
@@ -84,7 +80,7 @@ Use **Insert turn tracker** once per note. Use **Deactivate table** beside **Add
 
 The tracker combines all player tables and active enemy tables in that note, skips blank initiative, and uses note order and then insertion order for ties. Clear initiative to exclude a participant. **Next turn** advances the round after the last participant. **Previous turn** goes back, and **Reset** returns to the start of round 1. The note stores the round and current turn.
 
-Hover over an underlined condition or persistent damage entry in the tracker for a short rules reminder. Click the effect to open its rules on Archives of Nethys in your browser. Custom conditions have no tooltip or link.
+The tracker shows the active character’s conditions and persistent damage next to their name. It hides empty fields. Hover over an underlined condition or persistent damage entry in the tracker for a short rules reminder. Click the effect to open its rules on Archives of Nethys in your browser. Custom conditions have no tooltip or link.
 
 ## Building from source
 
@@ -93,7 +89,9 @@ Use Node.js 26 LTS or later and Make. Packaging also requires `zip`.
 | Command | Result |
 | --- | --- |
 | `make` or `make build` | Builds the plugin in `dist/pathfinder-session/`. You can also run `npm run build`. |
-| `make check` | Builds the plugin, checks JavaScript syntax, plugin ID and version consistency, and runs tests with a simulated Obsidian API. |
+| `make lint` | Checks `styles.css` with Obsidian’s Stylelint rules for Electron 25 and later. npm downloads the tools on first use. Warnings and errors block releases. |
+| `make test` | Builds the plugin and runs the JavaScript, version, and plugin ID checks and tests. |
+| `make check` | Runs `make lint`, builds the plugin, checks JavaScript syntax, plugin ID and version consistency, and runs tests with a simulated Obsidian API. |
 | `make package` | Runs `make check` and creates `dist/pathfinder-session.zip`. |
 | `make release` | Runs `make check`, tags HEAD with the version in `manifest.json`, and pushes the tag to `origin`. |
 | `make update-index` | Refreshes the Archives of Nethys index in `src/creatures.js`. Commit the updated index. |

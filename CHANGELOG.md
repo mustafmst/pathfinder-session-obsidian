@@ -6,9 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-28
+
 ### Changed
 
 - Building from source now requires Node.js 26 or later. The release workflow uses the latest Node.js 26 LTS patch.
+- Release checks now block tagging and publishing on CSS warnings or errors from Obsidian’s Stylelint configuration.
+
+### Fixed
+
+- Replaced the turn tracker’s partially supported dotted text decoration with a dotted border for older Obsidian versions.
 
 ## [0.5.0] - 2026-12-28
 
@@ -73,7 +80,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Offline creature search and stat imports from Archives of Nethys, with automatic initiative rolls using Perception.
 - Per-enemy tracking of AC, HP, initiative, conditions, and persistent damage.
 
-[Unreleased]: https://github.com/mustafmst/pathfinder-session-obsidian/compare/0.5.0...HEAD
+[Unreleased]: https://github.com/mustafmst/pathfinder-session-obsidian/compare/0.5.1...HEAD
+[0.5.1]: https://github.com/mustafmst/pathfinder-session-obsidian/compare/0.5.0...0.5.1
 [0.5.0]: https://github.com/mustafmst/pathfinder-session-obsidian/compare/0.4.0...0.5.0
 [0.4.0]: https://github.com/mustafmst/pathfinder-session-obsidian/compare/0.3.2...0.4.0
 [0.3.2]: https://github.com/mustafmst/pathfinder-session-obsidian/compare/0.3.1...0.3.2

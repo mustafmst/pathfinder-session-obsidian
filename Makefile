@@ -2,12 +2,19 @@ PLUGIN := pathfinder-session
 OUTPUT := dist/$(PLUGIN)
 FILES := main.js manifest.json styles.css
 
-.PHONY: build check package release update-index clean
+.PHONY: build lint test check package release update-index clean
 
 build:
 	node scripts/build.mjs
 
-check: build
+# Resolve the shared config from the same temporary npm install as Stylelint.
+lint:
+	npm exec --yes --ignore-scripts --package=stylelint@17.13.0 --package=stylelint-config-obsidianmd@0.1.0 -- \
+		sh -c 'stylelint --config-basedir "$$(dirname "$$(command -v stylelint)")" --max-warnings 0 styles.css'
+
+check: test lint
+
+test: build
 	node --check $(OUTPUT)/main.js
 	node --test tests/plugin.test.cjs
 	node -e 'const m = require("./manifest.json"); const lock = require("./package-lock.json"); if (m.version !== lock.version || m.version !== lock.packages[""].version || m.id !== "$(PLUGIN)" || m.version !== require("./package.json").version) throw Error("Sprawdź ID wtyczki i zgodność wersji manifest.json oraz package.json")'

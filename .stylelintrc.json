@@ -1,0 +1,12 @@
+{
+  "extends": "stylelint-config-obsidianmd",
+  "rules": {
+    "plugin/no-unsupported-browser-features": [
+      true,
+      {
+        "severity": "warning",
+        "browsers": ["electron >= 25"]
+      }
+    ]
+  }
+}
